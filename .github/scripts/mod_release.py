@@ -89,6 +89,16 @@ def without_images(section):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
+def discord_markdown(text):
+    """Changelog as Discord embed markdown: headings become bold lines, relative links absolute.
+    Bold, italics, lists, links and inline code render as they are (no code block around the text)."""
+    lines = []
+    for line in absolute_links(text).splitlines():
+        heading = re.match(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$", line)
+        lines.append(f"**{heading.group(1)}**" if heading else line)
+    return "\n".join(lines).strip()
+
+
 def fabric_mod_json(root):
     path = root / "fabric" / "src" / "main" / "resources" / "fabric.mod.json"
     try:
@@ -158,9 +168,8 @@ def discord_payload(root):
     section = newest_changelog_section(root)
     images = changelog_images(section) or [absolute_url(url.strip()) for url in env("IMAGE_URL").split(",") if url.strip()]
     images = images[:MAX_DISCORD_IMAGES]
-    changelog = env("CHANGELOG") or without_images(section) or "No changelog provided"
-    changelog = changelog.replace("```", "`​``")
-    room = DISCORD_DESCRIPTION_LIMIT - len("**Changelog:**\n```\n\n```")
+    changelog = discord_markdown(env("CHANGELOG") or without_images(section) or "No changelog provided")
+    room = DISCORD_DESCRIPTION_LIMIT - len("**Changelog:**\n")
     if len(changelog) > room:
         changelog = changelog[: room - 2].rstrip() + "\n…"
 
@@ -176,23 +185,25 @@ def discord_payload(root):
         {"name": "Date Published", "value": f"<t:{int(time.time())}:F>", "inline": True},
     ]
 
+    # Project buttons depend on the known project ids, not on whether this run uploaded there,
+    # so an announcement-only run still links to every platform.
     buttons = []
-    if to_modrinth:
+    if env("MR_ID"):
         buttons.append(button("View on Modrinth", f"https://modrinth.com/mod/{env('MR_ID')}", "EMOJI_MODRINTH"))
-    if to_curseforge:
+    if env("CF_ID"):
         buttons.append(button("View on CurseForge", f"https://www.curseforge.com/projects/{env('CF_ID')}", "EMOJI_CURSEFORGE"))
-    if to_github:
+    if env("REPOSITORY"):
         buttons.append(button("View on GitHub", f"https://github.com/{env('REPOSITORY')}/releases", "EMOJI_GITHUB"))
     buttons.append(button("Support on Ko-fi", load_links().get("kofi") or KOFI_URL, "EMOJI_KOFI", "☕"))
 
-    page = f"https://modrinth.com/mod/{env('MR_ID')}" if to_modrinth else f"https://github.com/{env('REPOSITORY')}/releases"
+    page = f"https://modrinth.com/mod/{env('MR_ID')}" if env("MR_ID") else f"https://github.com/{env('REPOSITORY')}/releases"
     author = {"name": "From " + " & ".join(sources) if sources else "Mod Update"}
     embed = {
         "author": author,
         "title": f"{mod_name(root)} has been updated",
         "url": page,
         "color": EMBED_COLOR,
-        "description": f"**Changelog:**\n```\n{changelog}\n```",
+        "description": f"**Changelog:**\n{changelog}",
         "fields": fields,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
