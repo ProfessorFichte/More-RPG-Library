@@ -107,6 +107,7 @@ public class MobSpellCastGoal extends Goal {
     private int releasesDone;
     private boolean spinning;
     private boolean isSelfCast;
+    private boolean selfCastNeedsTarget;
     private boolean isBeamCast;
     private boolean isChargeCast;
     private boolean chargeReleased;
@@ -376,9 +377,8 @@ public class MobSpellCastGoal extends Goal {
             int lead = startLeadTicks(id, spell);
 
             if (needsCombatTarget(spell)) {
-                boolean hasCombatTarget = target != null && target.isAlive()
-                        && closingInto(entity, target, range, lead, false);
-                if (hasCombatTarget && (!isArrowDelivery(spell) || !entity.getMainHandStack().isEmpty())) {
+                if (hasCombatTarget(entity, target, spell, range, lead)
+                        && (!isArrowDelivery(spell) || !entity.getMainHandStack().isEmpty())) {
                     candidates.add(id);
                 }
             } else if (targetType == Spell.Target.Type.CASTER) {
@@ -386,19 +386,12 @@ public class MobSpellCastGoal extends Goal {
                     if (entity.getHealth() < entity.getMaxHealth() || findWoundedAlly(entity, 16.0) != null) {
                         candidates.add(id);
                     }
-                } else if (hasOffensiveImpact(spell)) {
-                    boolean hasCombatTarget = target != null && target.isAlive()
-                            && closingInto(entity, target, range, lead, false);
-                    if (hasCombatTarget) {
-                        candidates.add(id);
-                    }
-                } else {
+                } else if (hasCombatTarget(entity, target, spell, range, lead)) {
+                    // Self-buffs, summons, spawns and caster-centered attacks only while fighting a reachable target
                     candidates.add(id);
                 }
             } else {
-                boolean hasCombatTarget = target != null && target.isAlive()
-                        && closingInto(entity, target, range, lead, false);
-                if (hasCombatTarget && !onlyHasHealingImpacts(spell)) {
+                if (hasCombatTarget(entity, target, spell, range, lead) && !onlyHasHealingImpacts(spell)) {
                     candidates.add(id);
                 } else if (hasHealingImpact(spell)) {
                     LivingEntity wounded = findWoundedAlly(entity, range);
@@ -425,6 +418,17 @@ public class MobSpellCastGoal extends Goal {
         activeSpellId = candidates.get(entity.getRandom().nextInt(candidates.size()));
         activeIsWeaponSkill = weaponSkillIds.contains(activeSpellId);
         return true;
+    }
+
+    /** Living target in reach that the caster can see; meteor and cloud spells come from above and skip the sight check. */
+    private static boolean hasCombatTarget(MobEntity entity, @Nullable LivingEntity target, Spell spell, double range, int lead) {
+        if (target == null || !target.isAlive() || !closingInto(entity, target, range, lead, false)) return false;
+        return ignoresLineOfSight(spell) || entity.getVisibilityCache().canSee(target);
+    }
+
+    private static boolean ignoresLineOfSight(Spell spell) {
+        return spell.deliver != null
+                && (spell.deliver.type == Spell.Delivery.Type.METEOR || spell.deliver.type == Spell.Delivery.Type.CLOUD);
     }
 
     private static boolean usesMeleeRange(Spell spell) {
@@ -553,7 +557,7 @@ public class MobSpellCastGoal extends Goal {
                 && !(activeSpellId.equals(chosenPoolSpell) && SpellChoices.from(caster.asMobEntity().getMainHandStack()) != null)) return false;
         if (meleeAttacks != null) return caster.asMobEntity().isAlive();
         if (castingTime <= 0) return false;
-        if (isSelfCast) return true;
+        if (isSelfCast && !selfCastNeedsTarget) return true;
         if (healingTarget != null) return healingTarget.isAlive();
         LivingEntity target = caster.asMobEntity().getTarget();
         if (target == null || !target.isAlive()) return false;
@@ -571,6 +575,8 @@ public class MobSpellCastGoal extends Goal {
         isSelfCast = startBehavior == DeliveryBehavior.SELF || startBehavior == DeliveryBehavior.STASH
                 || (startBehavior == DeliveryBehavior.CUSTOM && (spell.target == null || spell.target.type == Spell.Target.Type.CASTER));
         isBeamCast = (startBehavior == DeliveryBehavior.BEAM);
+        // Self-casts that are not heals were started for a fight; they stop when the target is gone.
+        selfCastNeedsTarget = isSelfCast && !hasHealingImpact(spell);
         float modifierRangeBonus = matchingModifierRangeBonus(activeSpellId, caster.asMobEntity().getWorld());
         if (healingTarget != null) {
             healingSpellRange = (spell.range > 0 ? spell.range : 16.0) + modifierRangeBonus;
