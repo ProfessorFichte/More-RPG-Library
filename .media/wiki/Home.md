@@ -42,3 +42,5 @@ Each page says when it needs one of them.
 - [Better Combat and Combat Roll for Mobs](Better-Combat-and-Combat-Roll-for-Mobs)
 - [Entity Attribute Config](Entity-Attribute-Config)
 - [Particle FX (MRPG FX)](Particle-FX)
+- [RPG Hub](RPG-Hub)
+- [HUD API](HUD-API)

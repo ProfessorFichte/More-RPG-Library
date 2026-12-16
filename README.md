@@ -52,6 +52,8 @@ Feel free to use it as a dependency for your own mod!
 - New Entity Attributes: Lifesteal, Spell Vampire, Damage Reflect, Rage, Armor Piercing, Tenacity, the Fuse attributes that add magic damage to your hits, and on-hit chances.
 - Status Effects: Many harmful effects and some Beneficial Effects.
 - Weapon Skills: Burstcrack, Decapitate and Puncture: shared melee weapon skills that any weapon can get through Spell Engine.
+- RPG Hub: press <b>K</b> to open one menu for my mods that have their own window (quests, lore journal, reputation, spell levels). The game keeps running in the background.
+- A shared HUD for animated texts and small badges, like spell XP. You can move it in the hub with <b>Move HUD</b>.
 
 All details, IDs and numbers are in the <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Home">wiki</a>.
 
@@ -59,6 +61,8 @@ All details, IDs and numbers are in the <a href="https://github.com/ProfessorFic
 
 - <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Custom-Spell-Impacts">Custom spell impacts</a>, <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Loot-Table-Enhancements">loot table enhancements</a>, <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Structure-Processors">structure processors</a> and <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Structure-Block-Modifiers">structure block modifiers</a> for datapacks
 - <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Mob-Spell-Casting">Mob spell casting</a>, <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Spellcaster-Flee-and-Positioning-Goals">spellcaster positioning goals</a>, <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Mob-Animations">mob animations</a> and <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Better-Combat-and-Combat-Roll-for-Mobs">Better Combat &amp; Combat Roll for mobs</a>
+- The <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/RPG-Hub">RPG Hub API</a>, so your mod can add its own window to the hub
+- The <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/HUD-API">HUD API</a> for animated texts and badges
 - An <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Entity-Attribute-Config">entity attribute config</a> system and <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Particle-FX">MRPG FX</a>, a particle and sound effect system that sends one packet per effect
 - New animations, sound effects and particles shared by all my mods, plus the Water, Nature, Air and Earth Runes (Runes) and the Lost Crystal armor upgrades (Armory)
 
@@ -77,6 +81,8 @@ All details, IDs and numbers are in the <a href="https://github.com/ProfessorFic
 <tr><td>Loot</td><td><code>config/mrpg_lib/loot.json</code></td></tr>
 <tr><td>Elemental weaknesses (Spell Engine)</td><td><code>config/mrpg_lib/elemental_weaknesses.json</code></td></tr>
 <tr><td>Particle amount (client)</td><td><code>config/mrpg_lib/client_fx_v1.json</code></td></tr>
+<tr><td>RPG Hub (client)</td><td><code>config/mrpg_lib/hub_client.json</code></td></tr>
+<tr><td>HUD texts and badges (client)</td><td><code>config/mrpg_lib/hud_client.json</code></td></tr>
 </tbody></table>
 
 </details>
