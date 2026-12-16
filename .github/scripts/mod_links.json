@@ -18,6 +18,7 @@
     "more_relics": {"name": "More Relics", "github": "ProfessorFichte/More-Relics", "modrinth": "more-relics-rpg", "curseforge": "", "wiki": false},
     "mrpgc_skill_tree": {"name": "MRPG Skill Tree Add-On", "github": "ProfessorFichte/MRPG-SkillTree-Add-On", "modrinth": "more-rpg-classes-skill-tree", "curseforge": "", "wiki": false},
     "quest_api": {"name": "Quest Entity API", "github": "ProfessorFichte/Quest-Entity-API", "modrinth": "", "curseforge": "", "wiki": false},
-    "origins_se": {"name": "Origins x Spell Engine", "github": "ProfessorFichte/Origins-x-Spell-Engine", "modrinth": "", "curseforge": "", "wiki": false}
+    "origins_se": {"name": "Origins x Spell Engine", "github": "ProfessorFichte/Origins-x-Spell-Engine", "modrinth": "origins-x-spell-engine", "curseforge": "origins-x-spell-engine", "wiki": false},
+    "rpg_origins": {"name": "RPG Origins", "github": "ProfessorFichte/RPG-Origins", "modrinth": "rpg-origins", "curseforge": "rpg-origins", "wiki": false}
   }
 }

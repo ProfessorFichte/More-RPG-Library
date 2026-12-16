@@ -141,9 +141,11 @@ jobs:
         # `build` is explicit: the publish tasks depend on remapJar, not on build/check.
         run: |
           set -euo pipefail
-          tasks=":${{ matrix.loader }}:build"
+          prefix=":"
+          if [ -d "${{ matrix.loader }}" ]; then prefix=":${{ matrix.loader }}:"; fi
+          tasks="${prefix}build"
           for d in ${{ needs.plan.outputs.destinations }}; do
-            tasks="$tasks :${{ matrix.loader }}:$d"
+            tasks="$tasks $prefix$d"
           done
           echo "tasks=$tasks" >> "$GITHUB_OUTPUT"
           echo "Publishing ${{ matrix.loader }} via: $tasks"

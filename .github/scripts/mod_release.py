@@ -100,11 +100,12 @@ def discord_markdown(text):
 
 
 def fabric_mod_json(root):
-    path = root / "fabric" / "src" / "main" / "resources" / "fabric.mod.json"
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    for path in (root / "fabric" / "src" / "main" / "resources" / "fabric.mod.json", root / "src" / "main" / "resources" / "fabric.mod.json"):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+    return {}
 
 
 def mod_name(root):
@@ -117,8 +118,8 @@ def mod_icon(root):
     icon = fabric_mod_json(root).get("icon")
     if isinstance(icon, dict):
         icon = icon[max(icon, key=lambda size: int(size) if str(size).isdigit() else 0)]
-    for folder in ("common", "fabric"):
-        candidate = f"{folder}/src/main/resources/{icon or 'icon.png'}"
+    for folder in ("common/", "fabric/", ""):
+        candidate = f"{folder}src/main/resources/{icon or 'icon.png'}"
         if (root / candidate).exists():
             return absolute_url(candidate)
     return ""
@@ -157,7 +158,7 @@ def discord_payload(root):
     properties = (root / "gradle.properties").read_text(encoding="utf-8")
     version = read_property(properties, "mod_version", "version") or "unknown"
     minecraft = read_property(properties, "minecraft_version")
-    built = json.loads(env("LOADERS_JSON", "[]")) or [l for l in ("fabric", "neoforge") if (root / l).is_dir()]
+    built = json.loads(env("LOADERS_JSON", "[]")) or [l for l in ("fabric", "neoforge") if (root / l).is_dir()] or (["fabric"] if (root / "src" / "main" / "resources" / "fabric.mod.json").exists() else [])
     loaders = " · ".join("NeoForge" if l == "neoforge" else "Fabric" for l in built)
     release_type = env("RELEASE_TYPE", "release").capitalize()
 
