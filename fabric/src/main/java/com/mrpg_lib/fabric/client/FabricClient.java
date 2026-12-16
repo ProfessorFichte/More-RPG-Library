@@ -2,6 +2,14 @@ package com.mrpg_lib.fabric.client;
 
 import com.mrpg_lib.client.MoreRPGClassesClient;
 import com.mrpg_lib.client.fx.FxClient;
+import com.mrpg_lib.client.hub.HubClient;
+import com.mrpg_lib.client.hud.HudClient;
+import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.HudTextPayload;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import com.mrpg_lib.fx.FxPlayPayload;
 import com.mrpg_lib.fx.FxStopPayload;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -61,7 +69,21 @@ public final class FabricClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(FxStopPayload.ID, (payload, context) ->
                 context.client().execute(() -> FxClient.handleStop(payload)));
         ClientTickEvents.END_CLIENT_TICK.register(FxClient::tick);
+
+        KeyBindingHelper.registerKeyBinding(HubClient.OPEN_KEY);
+        ClientTickEvents.END_CLIENT_TICK.register(HubClient::tick);
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) ->
+                ScreenKeyboardEvents.allowKeyPress(screen).register((current, key, scancode, modifiers) ->
+                        !HubClient.onScreenKey(current, key, scancode)));
+
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FxClient.clear());
+
+        ClientPlayNetworking.registerGlobalReceiver(HudTextPayload.ID, (payload, context) ->
+                context.client().execute(() -> HudClient.showText(payload.text())));
+        ClientPlayNetworking.registerGlobalReceiver(BadgePayload.ID, (payload, context) ->
+                context.client().execute(() -> HudClient.pushBadge(payload.badge())));
+        HudRenderCallback.EVENT.register((context, tickCounter) -> HudClient.render(context));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HudClient.clear());
 
         if (MrpgCompat.PLAYER_ANIMATOR) {
             ClientPlayNetworking.registerGlobalReceiver(MobAnimationPacket.ID, (payload, context) ->

@@ -8,7 +8,9 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 public class MRPGCNetworkingImpl {
     public static void sendToPlayer(ServerPlayerEntity player, CustomPayload payload) {
-        ServerPlayNetworking.send(player, payload);
+        if (ServerPlayNetworking.canSend(player, payload.getId())) {
+            ServerPlayNetworking.send(player, payload);
+        }
     }
 
     public static void sendToTracking(Entity entity, CustomPayload payload) {

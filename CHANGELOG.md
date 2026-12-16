@@ -3,10 +3,23 @@
 All notable changes to More RPG Library are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.9.0+1.21.1]
+
+### Added
+
+- RPG Hub: press K to open one menu for future content mods (Quest API- & Spell Leveling-Mod for example).
+- Hub API for mod authors (`RpgHub.register(HubEntry)`) to add their own tile
+- Client config `config/mrpg_lib/hub_client` (pause game, return to hub, number keys 1-9, click sound, animation, hidden entries)
+- Shared HUD for all RPG mods: animated texts (boss names, "Level Up!") and a stack of small badges with icon, value and progress bar.
+- Move HUD screen (button in the hub): drag the badges and the text area anywhere, change their size or reset them
+- HUD API for mod authors: `RpgHud` on the client, `RpgHudServer` on the server, `HudText` and `Badge` builders, and own text animations through `TextAnimations.register`
+- Built-in text animations: fade, typewriter, slide, bounce, icicle fall, level up, fade out, fly out and fall out
+- Command `/mrpg_hud` (OP level 2) to try badges and texts, or to send a text to players from a datapack
+- Client config `config/mrpg_lib/hud_client` (badges and texts on/off, animations, max badges, timing, position, size, turned off sources)
 
 ### Fixed
 
+- Datagen of other mods crashed when they had More RPG Library but not Spell Power in their dev setup
 - Italian and Russian attribute names show up again (their translation keys still used the old format), and leftover translations for removed effects and enchantments are gone
 - `SmithingRecipeGenerator`: recipes that need more than one mod wrote an invalid `neoforge:and` condition (`conditions` instead of `values`), so NeoForge logged parsing errors for them
 - Water Flow: the bonus crit chance against water-weak mobs and the damage reduction against water-resistant mobs pointed at tags that do not exist, so neither ever applied. They now use `mrpg_lib:weak_to_water` and `mrpg_lib:resistant_to_water`

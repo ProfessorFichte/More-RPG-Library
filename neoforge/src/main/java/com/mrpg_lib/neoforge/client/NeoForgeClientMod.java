@@ -3,6 +3,9 @@ package com.mrpg_lib.neoforge.client;
 import com.mrpg_lib.MRPGCMod;
 import com.mrpg_lib.client.MoreRPGClassesClient;
 import com.mrpg_lib.client.fx.FxClient;
+import com.mrpg_lib.client.hub.HubClient;
+import com.mrpg_lib.client.hud.HudClient;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import com.mrpg_lib.client.model.CustomModelHelper;
 import com.mrpg_lib.compat.MrpgCompat;
 import com.mrpg_lib.compat.spell_engine.client.render.MobBeamWorldRenderer;
@@ -25,6 +28,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 @EventBusSubscriber(modid = MRPGCMod.MOD_ID, value = Dist.CLIENT)
 public class NeoForgeClientMod {
@@ -75,11 +80,30 @@ public class NeoForgeClientMod {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         FxClient.tick(MinecraftClient.getInstance());
+        HubClient.tick(MinecraftClient.getInstance());
+    }
+
+    @SubscribeEvent
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(HubClient.OPEN_KEY);
+    }
+
+    @SubscribeEvent
+    public static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
+        if (HubClient.onScreenKey(event.getScreen(), event.getKeyCode(), event.getScanCode())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(Identifier.of(MRPGCMod.MOD_ID, "hud"), (context, tickCounter) -> HudClient.render(context));
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         FxClient.clear();
+        HudClient.clear();
         if (!MrpgCompat.SPELL_ENGINE) return;
         MobBeamWorldRenderer.onDisconnect();
     }

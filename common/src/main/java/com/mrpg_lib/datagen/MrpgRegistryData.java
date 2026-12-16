@@ -1,5 +1,6 @@
 package com.mrpg_lib.datagen;
 
+import com.mrpg_lib.compat.MrpgCompat;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
@@ -69,6 +70,7 @@ public final class MrpgRegistryData {
     }
 
     public static void bootstrapEnchantments(Registerable<Enchantment> registerable) {
+        if (!MrpgCompat.SPELL_POWER) return;
         var items = registerable.getRegistryLookup(RegistryKeys.ITEM);
         var enchantments = registerable.getRegistryLookup(RegistryKeys.ENCHANTMENT);
         registerSchoolEnchantment(registerable, items, enchantments, TYPHOON, AIR, WATER);

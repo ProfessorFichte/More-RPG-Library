@@ -8,6 +8,9 @@ import com.mrpg_lib.compat.armory_rpgs.SmithingIngredients;
 import com.mrpg_lib.compat.player_animator.api.MobAnimations;
 import com.mrpg_lib.compat.player_animator.command.MobAnimationCommand;
 import com.mrpg_lib.command.FxCommand;
+import com.mrpg_lib.command.HudCommand;
+import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.HudTextPayload;
 import com.mrpg_lib.command.MobGoalCommand;
 import com.mrpg_lib.fx.FxPlayPayload;
 import com.mrpg_lib.fx.FxStopPayload;
@@ -36,6 +39,7 @@ import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import com.mrpg_lib.compat.spell_power.TavernPotions;
 import net.minecraft.registry.Registries;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.Items;
 
@@ -52,6 +56,9 @@ public final class FabricMod implements ModInitializer {
         MRPGCNetworking.setTrackingSender(MRPGCNetworkingImpl::sendToTracking);
         PayloadTypeRegistry.playS2C().register(FxPlayPayload.ID, FxPlayPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(FxStopPayload.ID, FxStopPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HudTextPayload.ID, HudTextPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(BadgePayload.ID, BadgePayload.CODEC);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> HudCommand.register(dispatcher));
         if (MrpgCompat.PLAYER_ANIMATOR) {
             PayloadTypeRegistry.playS2C().register(MobAnimationPacket.ID, MobAnimationPacket.CODEC);
             EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
@@ -91,7 +98,8 @@ public final class FabricMod implements ModInitializer {
                 entries.addAfter(Items.RABBIT_HIDE, item);
             }
         });
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(fabricEntries -> {
+            ItemGroup.Entries entries = fabricEntries;
             for (var item : MRPGCItems.COMBAT_GROUP_ITEMS) {
                 entries.add(item);
             }

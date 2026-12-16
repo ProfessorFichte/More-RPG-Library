@@ -2,6 +2,8 @@ package com.mrpg_lib.client;
 
 import com.mrpg_lib.client.fx.FxClient;
 import com.mrpg_lib.client.heart.HeartRegistry;
+import com.mrpg_lib.client.hub.HubClient;
+import com.mrpg_lib.client.hud.HudClient;
 import com.mrpg_lib.client.heart.HeartTypes;
 import com.mrpg_lib.client.particle.*;
 import com.mrpg_lib.client.render.CustomCloudRenderer;
@@ -35,6 +37,8 @@ public class MoreRPGClassesClient{
     public static void init(){
         HeartTypes.getHeartTypes().forEach(HeartRegistry::register);
         FxClient.init();
+        HubClient.init();
+        HudClient.init();
         if (MrpgCompat.SPELL_ENGINE) {
             SpellEngineClient.init();
         }

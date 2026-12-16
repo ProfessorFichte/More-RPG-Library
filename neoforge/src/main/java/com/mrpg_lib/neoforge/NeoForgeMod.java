@@ -10,6 +10,10 @@ import com.mrpg_lib.compat.player_animator.client.MobAnimationClientNetwork;
 import com.mrpg_lib.compat.player_animator.command.MobAnimationCommand;
 import com.mrpg_lib.client.fx.FxClient;
 import com.mrpg_lib.command.FxCommand;
+import com.mrpg_lib.command.HudCommand;
+import com.mrpg_lib.client.hud.HudClient;
+import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.HudTextPayload;
 import com.mrpg_lib.command.MobGoalCommand;
 import com.mrpg_lib.fx.FxPlayPayload;
 import com.mrpg_lib.fx.FxStopPayload;
@@ -70,6 +74,7 @@ public final class NeoForgeMod {
         if (MrpgPlatform.isDevelopmentEnvironment()) {
             NeoForge.EVENT_BUS.addListener(NeoForgeMod::onRegisterCommands);
         }
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> HudCommand.register(event.getDispatcher()));
     }
 
     private static void onStartTracking(PlayerEvent.StartTracking event) {
@@ -118,6 +123,11 @@ public final class NeoForgeMod {
                 context.enqueueWork(() -> FxClient.handle(payload)));
         fxRegistrar.playToClient(FxStopPayload.ID, FxStopPayload.CODEC, (payload, context) ->
                 context.enqueueWork(() -> FxClient.handleStop(payload)));
+        var hudRegistrar = event.registrar("mrpg_hud_1");
+        hudRegistrar.playToClient(HudTextPayload.ID, HudTextPayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> HudClient.showText(payload.text())));
+        hudRegistrar.playToClient(BadgePayload.ID, BadgePayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> HudClient.pushBadge(payload.badge())));
         if (MrpgCompat.SPELL_ENGINE) {
             var registrar = event.registrar("1");
             registrar.playToClient(MobBeamPacket.ID, MobBeamPacket.CODEC, (payload, context) ->

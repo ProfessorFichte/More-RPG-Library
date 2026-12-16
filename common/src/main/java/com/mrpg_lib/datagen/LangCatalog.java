@@ -40,6 +40,23 @@ public final class LangCatalog {
             "stagger", "Staggered"
     );
 
+    private static final Map<String, String> HUD_API = orderedMap(
+            "badge.level_up", "Level Up!",
+            "badge.sample.short", "Fireball",
+            "badge.sample.medium", "Frost Nova",
+            "badge.sample.long", "Chain Lightning",
+            "badge.sample.value", "Lv %s",
+            "text.sample", "The Frost Monarch",
+            "layout.title", "Move HUD",
+            "layout.hint", "Drag the badges or the text to a new spot",
+            "layout.badge_size", "Badges: %s",
+            "layout.text_size", "Text: %s",
+            "layout.reset", "Reset",
+            "layout.button", "Move HUD",
+            "test.badge", "Test Badge",
+            "test.text", "The Frost Monarch awakens"
+    );
+
     private static final Map<String, String> DEATH_MESSAGES = orderedMap(
             "mrpgc.bleeding", "%1$s has bled out.",
             "mrpgc.fatal_poison", "%1$s was fatally poisoned.",
@@ -95,7 +112,13 @@ public final class LangCatalog {
         sink.add(itemGroupKey(MRPGCItemGroups.ARSENAL_ID), "More Arsenal");
         sink.add(itemGroupKey(MRPGCItemGroups.ARMORY_ID), "More Armory");
         sink.add(UnderwaterProjectiles.TOOLTIP_KEY, "Shoots normally underwater");
+        sink.add("key." + MOD_ID + ".open_hub", "Open RPG Hub");
+        sink.add("key.categories." + MOD_ID, "More RPG Library");
+        sink.add("hub." + MOD_ID + ".title", "RPG Hub");
+        sink.add("hub." + MOD_ID + ".empty", "No mod has added anything to the hub yet");
         HUD.forEach((name, text) -> sink.add("hud." + MOD_ID + "." + name, text));
+        HUD_API.forEach((name, text) -> sink.add("hud." + MOD_ID + "." + name, text));
+        sink.add("commands." + MOD_ID + ".hud.sent", "Sent the HUD text to %s players");
         DEATH_MESSAGES.forEach((id, text) -> sink.add("death.attack." + id, text));
         ATTRIBUTES.forEach((name, text) -> sink.add(attributeKey(name), text));
         ENTITIES.forEach((name, text) -> sink.add("entity." + MOD_ID + "." + name, text));
