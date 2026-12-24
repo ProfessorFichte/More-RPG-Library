@@ -21,3 +21,4 @@
 - [Particle FX](Particle-FX)
 - [RPG Hub](RPG-Hub)
 - [HUD API](HUD-API)
+- [Spell Tooltips](Spell-Tooltips)

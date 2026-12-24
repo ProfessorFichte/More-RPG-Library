@@ -6,7 +6,7 @@ All of them start at 100, which means "off". Everything above 100 is the strengt
 | Attribute | ID | What it does |
 |---|---|---|
 | Damage Reflect | `mrpg_lib:damage_reflect_modifier` | Direct hits you take are reflected back at the attacker as thorns damage. 200 = 100% of the damage is reflected. |
-| Lifesteal | `mrpg_lib:lifesteal_modifier` | Heals you for part of the health your hits actually removed. 200 = 100%. |
+| Lifesteal | `mrpg_lib:lifesteal_modifier` | Heals you for part of the health your melee and ranged hits actually removed. Spell damage does not count, that is what Spell Vampire is for. 200 = 100%. |
 | Spell Vampire | `mrpg_lib:spell_vampire` | Heals you for part of the spell damage you deal. 200 = 100%. |
 | Rage | `mrpg_lib:rage_modifier` | Extra damage for non-spell attacks, the lower your health the more. Bonus = attack damage × (Rage − 100)% × missing health %. |
 | Fuse | `mrpg_lib:<school>_fuse_modifier` | Your non-spell hits also deal magic damage of that school: spell power × (Fuse − 100)%. At most once per second. Exists for `air`, `arcane`, `earth`, `fire`, `frost`, `healing` and `water`.<br>*Needs Spell Power.* |

@@ -52,8 +52,9 @@ Feel free to use it as a dependency for your own mod!
 - New Entity Attributes: Lifesteal, Spell Vampire, Damage Reflect, Rage, Armor Piercing, Tenacity, the Fuse attributes that add magic damage to your hits, and on-hit chances.
 - Status Effects: Many harmful effects and some Beneficial Effects.
 - Weapon Skills: Burstcrack, Decapitate and Puncture: shared melee weapon skills that any weapon can get through Spell Engine.
-- RPG Hub: press <b>K</b> to open one menu for my mods that have their own window (quests, lore journal, reputation, spell levels). The game keeps running in the background.
-- A shared HUD for animated texts and small badges, like spell XP. You can move it in the hub with <b>Move HUD</b>.
+- RPG Hub (off by default, turn it on in the config): press <b>K</b> to open one menu for my mods that have their own window (quests, lore journal, reputation, spell levels). Menus of other mods that open with a key, like the skill tree of Pufferfish's Skills, can be added in the config screen.
+- A shared HUD for animated texts and small badges, like spell XP. In the Mod Menu config screen you can change the size and drag everything to a new spot with "Move HUD".
+- Spell tooltips show the real numbers: bonuses from skill trees, spell levels and other modifiers are included in damage, healing, range and duration.
 
 All details, IDs and numbers are in the <a href="https://github.com/ProfessorFichte/More-RPG-Library/wiki/Home">wiki</a>.
 
