@@ -4,13 +4,13 @@ import com.mrpg_lib.MRPGCMod;
 import com.mrpg_lib.compat.CompatHooks;
 import com.mrpg_lib.effect.MRPGCEffects;
 import com.mrpg_lib.entity.attribute.MRPGCEntityAttributes;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -18,9 +18,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.registry.tag.TagKey;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -49,8 +47,6 @@ public abstract class LivingEntityMixin {
     @Unique private static final Map<Entity, Long> FUSE_COOLDOWN = new WeakHashMap<>();
     @Unique private static final Map<Entity, Long> STRONG_EFFECT_COOLDOWN = new WeakHashMap<>();
     @Unique private static final Map<Entity, Long> WEAK_EFFECT_COOLDOWN = new WeakHashMap<>();
-
-    @Unique private static final TagKey<DamageType> SPELL_DAMAGE = TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of("spell_power", "all"));
 
     @Unique
     private LivingEntity getLivingAttackerFromDamageSource(DamageSource damageSource) {
@@ -136,7 +132,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V"))
     private void spellVampire$damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (!source.isIn(SPELL_DAMAGE)) return;
+        if (!CompatHooks.isSpellDamage(source)) return;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return;
         long currentTick = attacker.getWorld().getTime();
@@ -156,6 +152,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V", shift = At.Shift.AFTER))
     private void lifesteal$damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        if (CompatHooks.isSpellDamage(source) || !(source.isDirect() || source.getSource() instanceof ProjectileEntity)) return;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return;
         long currentTick = attacker.getWorld().getTime();
@@ -175,7 +172,7 @@ public abstract class LivingEntityMixin {
 
     @ModifyArg(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V"), index = 1)
     private float rage$addRageDamage(DamageSource source, float amount) {
-        if (source.isIn(SPELL_DAMAGE)) return amount;
+        if (CompatHooks.isSpellDamage(source)) return amount;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return amount;
         long currentTick = attacker.getWorld().getTime();
@@ -222,7 +219,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V", shift = At.Shift.AFTER))
     private void fuse$applyFuseDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (source.isIn(SPELL_DAMAGE)) return;
+        if (CompatHooks.isSpellDamage(source)) return;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return;
         LivingEntity target = (LivingEntity)(Object)this;
@@ -235,7 +232,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V", shift = At.Shift.AFTER))
     private void chanceEffects$applyOnAttack(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (source.isIn(SPELL_DAMAGE)) return;
+        if (CompatHooks.isSpellDamage(source)) return;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return;
 
@@ -310,7 +307,7 @@ public abstract class LivingEntityMixin {
     @Inject(method = "damage", at = @At("HEAD"))
     private void armorPiercing$modifyArmor(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         boolean applied = false;
-        if (!source.isIn(SPELL_DAMAGE)) {
+        if (!CompatHooks.isSpellDamage(source)) {
             LivingEntity attacker = getLivingAttackerFromDamageSource(source);
             if (attacker != null && !attacker.getWorld().isClient()) {
                 EntityAttributeInstance armorPiercing = attacker.getAttributeInstance(MRPGCEntityAttributes.ARMOR_PIERCING);

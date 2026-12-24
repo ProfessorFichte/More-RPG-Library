@@ -2,14 +2,16 @@ package com.mrpg_lib.api.client.hud;
 
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
 
 /**
- * A mod that shows HUD texts or badges. Registering one is optional,
+ * A mod that shows HUD texts, badges or tracker panels. Registering one is optional,
  * but it lets the player see your mod in the settings and lets you hook your own on/off switches in.
  */
-public record HudSource(Identifier id, Text name, BooleanSupplier badgesWhen, BooleanSupplier textWhen) {
+public record HudSource(Identifier id, Text name, BooleanSupplier badgesWhen, BooleanSupplier textWhen,
+                        BooleanSupplier trackerWhen, @Nullable TrackerRenderer trackerRenderer) {
     public static Builder builder(Identifier id) {
         return new Builder(id);
     }
@@ -19,6 +21,8 @@ public record HudSource(Identifier id, Text name, BooleanSupplier badgesWhen, Bo
         private Text name;
         private BooleanSupplier badgesWhen = () -> true;
         private BooleanSupplier textWhen = () -> true;
+        private BooleanSupplier trackerWhen = () -> true;
+        private @Nullable TrackerRenderer trackerRenderer;
 
         private Builder(Identifier id) {
             this.id = id;
@@ -42,8 +46,19 @@ public record HudSource(Identifier id, Text name, BooleanSupplier badgesWhen, Bo
             return this;
         }
 
+        public Builder trackerWhen(BooleanSupplier enabled) {
+            this.trackerWhen = enabled;
+            return this;
+        }
+
+        /** Draws your tracker panels yourself, null keeps the built-in box. */
+        public Builder trackerRenderer(@Nullable TrackerRenderer renderer) {
+            this.trackerRenderer = renderer;
+            return this;
+        }
+
         public HudSource build() {
-            return new HudSource(id, name, badgesWhen, textWhen);
+            return new HudSource(id, name, badgesWhen, textWhen, trackerWhen, trackerRenderer);
         }
     }
 }

@@ -7,15 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- RPG Hub: press K to open one menu for future content mods (Quest API- & Spell Leveling-Mod for example).
+- RPG Hub: press K to open one menu for future content mods (Quest API- & Spell Leveling-Mod for example). Off by default, turn it on in the config
+- Hub tiles for menus of other mods: pick any key binding in the config screen (or `menu_buttons` in the file) and it gets a tile. The skill tree of Pufferfish's Skills is already set up
 - Hub API for mod authors (`RpgHub.register(HubEntry)`) to add their own tile
 - Client config `config/mrpg_lib/hub_client` (pause game, return to hub, number keys 1-9, click sound, animation, hidden entries)
 - Shared HUD for all RPG mods: animated texts (boss names, "Level Up!") and a stack of small badges with icon, value and progress bar.
-- Move HUD screen (button in the hub): drag the badges and the text area anywhere, change their size or reset them
+- HUD settings screen in Mod Menu (Cloth Config): size, timing and hidden sources, also editable in the config file
+- "Move HUD" in the settings screen: drag badges, texts and the tracker to a new spot with the mouse, scroll over one to resize it
 - HUD API for mod authors: `RpgHud` on the client, `RpgHudServer` on the server, `HudText` and `Badge` builders, and own text animations through `TextAnimations.register`
 - Built-in text animations: fade, typewriter, slide, bounce, icicle fall, level up, fade out, fly out and fall out
+- Tracker panel: a persistent box with a title and rows (icon, text, `cur/max`, done check) for things like a tracked quest. API through `Tracker`, `RpgHud.showTracker` and `RpgHudServer.sendTracker`, own category in the HUD config. Mods can draw their own panel with a `TrackerRenderer`.
+- One shared look for hub window, tiles, badges and tracker, every texture can be replaced by a resource pack. Mods can ship their own badge, progress bar and tracker textures, the library ones are the default
 - Command `/mrpg_hud` (OP level 2) to try badges and texts, or to send a text to players from a datapack
 - Client config `config/mrpg_lib/hud_client` (badges and texts on/off, animations, max badges, timing, position, size, turned off sources)
+- Spell tooltips now include the bonuses from spell modifiers: damage, healing, crit, range, effect duration and strength, summon and cloud duration, and melee damage. Works for every mod that adds modifiers, like skill trees or Spell Leveling.
+- Iron's Spells 'n Spellbooks (NeoForge, optional): mobs can cast Iron's spells through `MobIronsSpells` (levels and cooldowns per mod, spells never hit allies).
+- Iron's Spells 'n Spellbooks (NeoForge): spell damage now triggers Spell Vampire and no longer triggers Rage, Fuse, on-hit chance effects or Armor Piercing.
+
+### Changed
+
+- Lifesteal no longer heals from spell damage (Spell Engine and Iron's Spells); use Spell Vampire for spells.
+- The Mod Menu settings screen is now called More RPG Library and has a Hub category next to HUD and Tracker.
 
 ### Fixed
 

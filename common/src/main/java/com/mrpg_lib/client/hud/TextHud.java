@@ -30,12 +30,6 @@ final class TextHud {
     private static final float MAX_SCREEN_WIDTH = 0.8f;
     private static final int ICON_GAP = 4;
 
-    record Bounds(int x, int y, int width, int height) {
-        boolean contains(double mouseX, double mouseY) {
-            return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
-        }
-    }
-
     private static final class Active {
         final HudText text;
         final long startedAt;
@@ -98,13 +92,13 @@ final class TextHud {
         draw(context, font, current, now - current.startedAt, HudClient.config.value.animations);
     }
 
-    private static Active sample;
+    private static @Nullable Active sample;
 
     static void renderSample(DrawContext context, TextRenderer font) {
         draw(context, font, sample(), 0, false);
     }
 
-    static Bounds sampleBounds(TextRenderer font) {
+    static HudBounds sampleBounds(TextRenderer font) {
         return layout(font, sample()).bounds;
     }
 
@@ -120,7 +114,7 @@ final class TextHud {
         return sample;
     }
 
-    private record Layout(Bounds bounds, float scale, int iconSize) {
+    private record Layout(HudBounds bounds, float scale, int iconSize) {
     }
 
     private static GlyphText glyphs(TextRenderer font, Active active) {
@@ -161,7 +155,7 @@ final class TextHud {
             offsetX = config.text_offset_x;
             offsetY = config.text_offset_y;
         }
-        Bounds bounds = new Bounds(anchor.x(screenWidth, width, offsetX), anchor.y(screenHeight, height, offsetY), width, height);
+        HudBounds bounds = new HudBounds(anchor.x(screenWidth, width, offsetX), anchor.y(screenHeight, height, offsetY), width, height);
         return new Layout(bounds, scale, iconSize);
     }
 
@@ -190,7 +184,7 @@ final class TextHud {
             iconAlpha = 1f - progress;
         }
 
-        Bounds bounds = layout.bounds();
+        HudBounds bounds = layout.bounds();
         RenderSystem.enableBlend();
         int textTop = bounds.y();
         if (layout.iconSize() > 0) {
@@ -236,6 +230,7 @@ final class TextHud {
                 context.drawGuiTexture(icon.id(), x, y, size, size);
                 context.setShaderColor(1f, 1f, 1f, 1f);
             }
+            case EFFECT -> BadgeHud.drawEffect(context, icon.id(), x, y, size, alpha);
             default -> {
             }
         }

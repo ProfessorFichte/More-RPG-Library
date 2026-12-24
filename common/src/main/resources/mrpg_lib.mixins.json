@@ -18,6 +18,7 @@
   ],
   "client": [
     "DrawHeartsMixin",
+    "KeyBindingAccessor",
     "LivingEntityRenderStealth"
   ],
   "injectors": {

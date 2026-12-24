@@ -126,7 +126,7 @@ public record Badge(
             return this;
         }
 
-        /** Accent color: bar fill and the stripe on the left. */
+        /** Tint of the progress bar fill, white keeps the colors of your own {@code hud/bar_fill} sprite. */
         public Builder color(int rgb) {
             this.color = rgb & 0xFFFFFF;
             return this;

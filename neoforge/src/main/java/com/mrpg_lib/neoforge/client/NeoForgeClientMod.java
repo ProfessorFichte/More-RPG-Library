@@ -5,6 +5,10 @@ import com.mrpg_lib.client.MoreRPGClassesClient;
 import com.mrpg_lib.client.fx.FxClient;
 import com.mrpg_lib.client.hub.HubClient;
 import com.mrpg_lib.client.hud.HudClient;
+import com.mrpg_lib.client.hud.HudConfigScreen;
+import com.mrpg_lib.client.hud.HudLayoutScreen;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import com.mrpg_lib.client.model.CustomModelHelper;
 import com.mrpg_lib.compat.MrpgCompat;
@@ -36,6 +40,9 @@ public class NeoForgeClientMod {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         MoreRPGClassesClient.init();
+        ModList.get().getModContainerById(MRPGCMod.MOD_ID).ifPresent(container -> container.registerExtensionPoint(IConfigScreenFactory.class,
+                (IConfigScreenFactory) (mod, parent) -> ModList.get().isLoaded("cloth_config")
+                        ? HudConfigScreen.create(parent) : new HudLayoutScreen(() -> parent)));
         CustomModelHelper.setLookup(id -> MinecraftClient.getInstance().getBakedModelManager().getModel(new ModelIdentifier(id, "standalone")));
     }
 
@@ -85,7 +92,7 @@ public class NeoForgeClientMod {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
-        event.register(HubClient.OPEN_KEY);
+        HubClient.registerKey(event::register);
     }
 
     @SubscribeEvent

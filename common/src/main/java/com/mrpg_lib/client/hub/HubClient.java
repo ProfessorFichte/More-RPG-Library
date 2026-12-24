@@ -18,12 +18,12 @@ import org.lwjgl.glfw.GLFW;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 public final class HubClient {
     public static final String KEY_OPEN = "key." + MRPGCMod.MOD_ID + ".open_hub";
     public static final String KEY_CATEGORY = "key.categories." + MRPGCMod.MOD_ID;
-
-    public static final KeyBinding OPEN_KEY = new KeyBinding(KEY_OPEN, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KEY_CATEGORY);
 
     public static final ConfigManager<HubClientConfig> config = new ConfigManager<>("hub_client", new HubClientConfig())
             .builder()
@@ -31,6 +31,7 @@ public final class HubClient {
             .sanitize(true)
             .build();
 
+    private static @Nullable KeyBinding openKey;
     private static boolean sessionActive;
 
     private HubClient() {
@@ -41,11 +42,30 @@ public final class HubClient {
         config.save();
     }
 
+    /** The key only exists while the hub is on, because even an unregistered binding would block K for other mods. */
+    public static void registerKey(Consumer<KeyBinding> registrar) {
+        config.refresh();
+        if (!config.value.enabled) return;
+        openKey = new KeyBinding(KEY_OPEN, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KEY_CATEGORY);
+        registrar.accept(openKey);
+    }
+
+    static boolean isOpenKey(int keyCode, int scanCode) {
+        return openKey != null && !openKey.isUnbound() && openKey.matchesKey(keyCode, scanCode);
+    }
+
+    public static void pressKey(MinecraftClient client, String translationKey, boolean returnToHub) {
+        KeyBinding binding = HubKeyPresser.find(translationKey);
+        if (binding != null) HubKeyPresser.press(client, binding, returnToHub);
+    }
+
     public static void tick(MinecraftClient client) {
-        if (client.currentScreen == null) {
+        if (HubKeyPresser.tick(client)) {
+            sessionActive = true;
+        } else if (client.currentScreen == null) {
             sessionActive = false;
         }
-        while (OPEN_KEY.wasPressed()) {
+        while (openKey != null && openKey.wasPressed()) {
             if (client.currentScreen == null && client.player != null) {
                 openHub();
             }
@@ -66,7 +86,7 @@ public final class HubClient {
 
     public static List<HubEntry> visibleEntries() {
         var hidden = Arrays.asList(config.value.hidden_entries);
-        return RpgHub.entries().stream()
+        return Stream.concat(RpgHub.entries().stream(), HubMenuButtons.entries().stream())
                 .filter(entry -> !hidden.contains(entry.id().toString()))
                 .filter(HubEntry::isVisible)
                 .sorted(Comparator.comparing((HubEntry entry) -> entry.sortKey().toLowerCase())
@@ -88,9 +108,10 @@ public final class HubClient {
      * close the whole hub session, so the screen itself should not see it.
      */
     public static boolean onScreenKey(Screen screen, int keyCode, int scanCode) {
-        if (!sessionActive || OPEN_KEY.isUnbound() || !OPEN_KEY.matchesKey(keyCode, scanCode)) return false;
+        if (!sessionActive || !isOpenKey(keyCode, scanCode)) return false;
         if (isTyping(screen.getFocused())) return false;
         sessionActive = false;
+        HubKeyPresser.forget();
         MinecraftClient.getInstance().setScreen(null);
         return true;
     }

@@ -14,7 +14,9 @@
   ],
   "client": [
     "HudMessagesMixin",
-    "LivingEntityRendererSpinMixin"
+    "LivingEntityRendererSpinMixin",
+    "SpellEstimationModifiersMixin",
+    "SpellTooltipModifiersMixin"
   ],
   "injectors": {
     "defaultRequire": 1

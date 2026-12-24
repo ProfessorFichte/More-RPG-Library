@@ -1,5 +1,6 @@
 package com.mrpg_lib.api.client.hub;
 
+import com.mrpg_lib.client.hub.HubClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -21,6 +22,7 @@ public final class HubEntry {
     private final Text description;
     private final @Nullable Supplier<ItemStack> icon;
     private final @Nullable Identifier iconSprite;
+    private final @Nullable Identifier iconTexture;
     private final @Nullable String sortKey;
     private final BooleanSupplier visibleWhen;
     private final HubOpener opener;
@@ -31,6 +33,7 @@ public final class HubEntry {
         this.description = builder.description;
         this.icon = builder.icon;
         this.iconSprite = builder.iconSprite;
+        this.iconTexture = builder.iconTexture;
         this.sortKey = builder.sortKey;
         this.visibleWhen = builder.visibleWhen;
         this.opener = Objects.requireNonNull(builder.opener, "Hub entry " + builder.id + " needs a screen or an opener");
@@ -60,6 +63,10 @@ public final class HubEntry {
         return iconSprite;
     }
 
+    public @Nullable Identifier iconTexture() {
+        return iconTexture;
+    }
+
     /** Sorting uses this key if set, otherwise the localized name. */
     public String sortKey() {
         return sortKey != null ? sortKey : name.getString();
@@ -79,6 +86,7 @@ public final class HubEntry {
         private Text description;
         private Supplier<ItemStack> icon;
         private Identifier iconSprite;
+        private Identifier iconTexture;
         private String sortKey;
         private BooleanSupplier visibleWhen = () -> true;
         private HubOpener opener;
@@ -109,6 +117,12 @@ public final class HubEntry {
             return this;
         }
 
+        /** Path of a whole texture like {@code mymod:textures/gui/icon.png}, drawn as 16x16. */
+        public Builder iconTexture(Identifier texture) {
+            this.iconTexture = texture;
+            return this;
+        }
+
         public Builder sortKey(String sortKey) {
             this.sortKey = sortKey;
             return this;
@@ -128,6 +142,15 @@ public final class HubEntry {
 
         public Builder opener(HubOpener opener) {
             this.opener = opener;
+            return this;
+        }
+
+        /**
+         * Opens whatever the key binding with this translation key opens, even if no key is assigned to it.
+         * Works for every mod that checks its binding once per tick.
+         */
+        public Builder keyBinding(String translationKey) {
+            this.opener = (client, parent) -> HubClient.pressKey(client, translationKey, parent != null);
             return this;
         }
 

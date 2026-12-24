@@ -13,6 +13,8 @@ import com.mrpg_lib.command.FxCommand;
 import com.mrpg_lib.command.HudCommand;
 import com.mrpg_lib.client.hud.HudClient;
 import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.TrackerClearPayload;
+import com.mrpg_lib.hud.TrackerPayload;
 import com.mrpg_lib.hud.HudTextPayload;
 import com.mrpg_lib.command.MobGoalCommand;
 import com.mrpg_lib.fx.FxPlayPayload;
@@ -25,6 +27,8 @@ import com.mrpg_lib.compat.spell_engine.network.MobSpinPacket;
 import com.mrpg_lib.compat.spell_engine.particle.MoreSpellParticles;
 import com.mrpg_lib.item.MRPGCItemGroups;
 import com.mrpg_lib.item.MRPGCItems;
+import com.mrpg_lib.neoforge.compat.irons.IronsMobCasting;
+import com.mrpg_lib.neoforge.compat.irons.IronsSpellDamage;
 import com.mrpg_lib.neoforge.network.MRPGCNetworkingImpl;
 import com.mrpg_lib.network.MRPGCNetworking;
 import com.mrpg_lib.platform.MrpgPlatform;
@@ -70,6 +74,10 @@ public final class NeoForgeMod {
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, event -> event.addListener(new StructureBlockModifiers()));
         if (MrpgCompat.PLAYER_ANIMATOR) {
             NeoForge.EVENT_BUS.addListener(NeoForgeMod::onStartTracking);
+        }
+        if (MrpgCompat.IRONS_SPELLBOOKS) {
+            IronsMobCasting.init();
+            IronsSpellDamage.init();
         }
         if (MrpgPlatform.isDevelopmentEnvironment()) {
             NeoForge.EVENT_BUS.addListener(NeoForgeMod::onRegisterCommands);
@@ -128,6 +136,10 @@ public final class NeoForgeMod {
                 context.enqueueWork(() -> HudClient.showText(payload.text())));
         hudRegistrar.playToClient(BadgePayload.ID, BadgePayload.CODEC, (payload, context) ->
                 context.enqueueWork(() -> HudClient.pushBadge(payload.badge())));
+        hudRegistrar.playToClient(TrackerPayload.ID, TrackerPayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> HudClient.showTracker(payload.tracker())));
+        hudRegistrar.playToClient(TrackerClearPayload.ID, TrackerClearPayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> HudClient.clearTracker(payload.source(), payload.key())));
         if (MrpgCompat.SPELL_ENGINE) {
             var registrar = event.registrar("1");
             registrar.playToClient(MobBeamPacket.ID, MobBeamPacket.CODEC, (payload, context) ->

@@ -5,6 +5,8 @@ import com.mrpg_lib.client.fx.FxClient;
 import com.mrpg_lib.client.hub.HubClient;
 import com.mrpg_lib.client.hud.HudClient;
 import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.TrackerClearPayload;
+import com.mrpg_lib.hud.TrackerPayload;
 import com.mrpg_lib.hud.HudTextPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -38,6 +40,8 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
 
 public final class FabricClient implements ClientModInitializer {
+    private static final float HUD_DEPTH = 5000f;
+
     @Override
     public void onInitializeClient() {
         MoreRPGClassesClient.init();
@@ -70,7 +74,7 @@ public final class FabricClient implements ClientModInitializer {
                 context.client().execute(() -> FxClient.handleStop(payload)));
         ClientTickEvents.END_CLIENT_TICK.register(FxClient::tick);
 
-        KeyBindingHelper.registerKeyBinding(HubClient.OPEN_KEY);
+        HubClient.registerKey(KeyBindingHelper::registerKeyBinding);
         ClientTickEvents.END_CLIENT_TICK.register(HubClient::tick);
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) ->
                 ScreenKeyboardEvents.allowKeyPress(screen).register((current, key, scancode, modifiers) ->
@@ -82,7 +86,17 @@ public final class FabricClient implements ClientModInitializer {
                 context.client().execute(() -> HudClient.showText(payload.text())));
         ClientPlayNetworking.registerGlobalReceiver(BadgePayload.ID, (payload, context) ->
                 context.client().execute(() -> HudClient.pushBadge(payload.badge())));
-        HudRenderCallback.EVENT.register((context, tickCounter) -> HudClient.render(context));
+        ClientPlayNetworking.registerGlobalReceiver(TrackerPayload.ID, (payload, context) ->
+                context.client().execute(() -> HudClient.showTracker(payload.tracker())));
+        ClientPlayNetworking.registerGlobalReceiver(TrackerClearPayload.ID, (payload, context) ->
+                context.client().execute(() -> HudClient.clearTracker(payload.source(), payload.key())));
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            // Vanilla HUD layers are stacked 200 apart in depth, without this the chat and titles hide parts of ours.
+            context.getMatrices().push();
+            context.getMatrices().translate(0, 0, HUD_DEPTH);
+            HudClient.render(context);
+            context.getMatrices().pop();
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> HudClient.clear());
 
         if (MrpgCompat.PLAYER_ANIMATOR) {
