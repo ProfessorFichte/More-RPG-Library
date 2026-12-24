@@ -96,6 +96,7 @@ repositories {
     }
 
     maven { url 'https://maven.fabricmc.net' }
+    maven { url 'https://code.redspace.io/releases' }
 }
 
 if (rootProject.ext.contentWorkspaceAny) {
@@ -118,6 +119,7 @@ dependencies {
     modCompileOnly("maven.modrinth:better-combat:${project.better_combat_version}-${platform}")
     modCompileOnly("maven.modrinth:combat-roll:${project.combat_roll_version}-${platform}")
     modCompileOnly("maven.modrinth:runes:${project.runes_version}-${platform}")
+    modCompileOnly("io.redspace:irons_spellbooks:${project.irons_version}") { transitive = false }
     if (!project.hasProperty("noCompat") && !rootProject.ext.workspaceNoCompat) {
         modLocalRuntime("dev.kosmx.player-anim:player-animation-lib-forge:${project.player_anim_version}")
         modLocalRuntime("maven.modrinth:spell-power:${project.spell_power_version}-${platform}")

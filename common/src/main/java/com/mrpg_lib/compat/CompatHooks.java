@@ -3,10 +3,15 @@ package com.mrpg_lib.compat;
 import com.mrpg_lib.util.damage.SchoolPowerProvider;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
@@ -57,6 +62,8 @@ public final class CompatHooks {
     private static Supplier<RegistryEntry<EntityAttribute>> rangedDamageAttribute = () -> null;
     private static ToDoubleFunction<LivingEntity> highestSpellSchoolPower = entity -> 0.0;
     private static SchoolPowerProvider schoolPower = (entity, schoolId) -> 0.0;
+    private static Predicate<DamageSource> spellDamage = source -> false;
+    private static final TagKey<DamageType> SPELL_POWER_ALL = TagKey.of(RegistryKeys.DAMAGE_TYPE, Identifier.of("spell_power", "all"));
 
     private CompatHooks() {
     }
@@ -87,6 +94,15 @@ public final class CompatHooks {
 
     public static void setSchoolPower(SchoolPowerProvider schoolPower) {
         CompatHooks.schoolPower = schoolPower;
+    }
+
+    /** Lets a mod mark its own damage sources as spell damage. */
+    public static void setSpellDamage(Predicate<DamageSource> spellDamage) {
+        CompatHooks.spellDamage = spellDamage;
+    }
+
+    public static boolean isSpellDamage(DamageSource source) {
+        return source.isIn(SPELL_POWER_ALL) || spellDamage.test(source);
     }
 
     public static void applyFuse(LivingEntity attacker, LivingEntity target, boolean particles) {

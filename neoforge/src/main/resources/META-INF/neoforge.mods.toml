@@ -70,6 +70,13 @@ versionRange = "[0,)"
 ordering = "NONE"
 side = "BOTH"
 
+[[dependencies.mrpg_lib]]
+modId = "irons_spellbooks"
+type = "optional"
+versionRange = "[0,)"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config="mrpg_lib.spell_power.mixins.json"
 

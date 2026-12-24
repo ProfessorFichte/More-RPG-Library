@@ -11,6 +11,7 @@ public final class MrpgCompat {
     public static final boolean RUNES = MrpgPlatform.isModLoaded("runes");
     public static final boolean BETTER_COMBAT = MrpgPlatform.isModLoaded("bettercombat");
     public static final boolean COMBAT_ROLL = MrpgPlatform.isModLoaded("combat_roll");
+    public static final boolean IRONS_SPELLBOOKS = MrpgPlatform.isModLoaded("irons_spellbooks");
 
     private MrpgCompat() {
     }
