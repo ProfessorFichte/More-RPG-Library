@@ -21,6 +21,7 @@ public final class SpellEngineClient {
     }
 
     public static void init() {
+        SpellTooltipCheck.run();
         for (var entry: MrpgLibSpells.entries) {
             if (entry.mutator() != null) {
                 SpellTooltip.addDescriptionMutator(entry.id(), entry.mutator());
