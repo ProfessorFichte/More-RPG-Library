@@ -13,13 +13,13 @@ public class PoisonParticles implements CustomParticleStatusEffect.Spawner {
 
     public PoisonParticles(int particleCount) {
         this.particles = ParticleGroupBuilder.of(MoreSpellParticles.FATAL_POISON)
-                .batch(b -> b.shape(ParticleGroup.Shape.CONE).count(particleCount).speed(0.2F, 0.2F).angle(180));
+                .batch(b -> b.shape(ParticleGroup.Shape.CONE).count(particleCount).speed(0.1F, 0.15F).angle(120));
     }
 
     @Override
     public void spawnParticles(LivingEntity livingEntity, int amplifier) {
         var scaledParticles = particles.copy();
-        scaledParticles.batch.count *= (1 + amplifier * 0.2);
+        scaledParticles.batch.count *= 0.2F;
         ParticleHelper.play(livingEntity.getWorld(), livingEntity, scaledParticles);
     }
 }
