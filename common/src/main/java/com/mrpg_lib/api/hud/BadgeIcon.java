@@ -7,10 +7,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Icon shown on the left of a badge or above a HUD text.
- * Use {@link #texture} for whole 16x16 textures (spell icons), {@link #sprite} for GUI atlas sprites.
+ * Use {@link #texture} for whole 16x16 textures (spell icons), {@link #sprite} for GUI atlas sprites
+ * and {@link #effect} for status effects (drawn from the effect atlas, any resource pack size).
  */
 public record BadgeIcon(Type type, ItemStack stack, @Nullable Identifier id) {
-    public enum Type { NONE, ITEM, TEXTURE, SPRITE }
+    public enum Type { NONE, ITEM, TEXTURE, SPRITE, EFFECT }
 
     public static final BadgeIcon NONE = new BadgeIcon(Type.NONE, ItemStack.EMPTY, null);
 
@@ -26,6 +27,10 @@ public record BadgeIcon(Type type, ItemStack stack, @Nullable Identifier id) {
         return new BadgeIcon(Type.SPRITE, ItemStack.EMPTY, sprite);
     }
 
+    public static BadgeIcon effect(Identifier effectId) {
+        return new BadgeIcon(Type.EFFECT, ItemStack.EMPTY, effectId);
+    }
+
     public static BadgeIcon none() {
         return NONE;
     }
@@ -38,7 +43,7 @@ public record BadgeIcon(Type type, ItemStack stack, @Nullable Identifier id) {
         buf.writeEnumConstant(type);
         switch (type) {
             case ITEM -> ItemStack.OPTIONAL_PACKET_CODEC.encode(buf, stack);
-            case TEXTURE, SPRITE -> buf.writeIdentifier(id);
+            case TEXTURE, SPRITE, EFFECT -> buf.writeIdentifier(id);
             default -> {
             }
         }
@@ -50,6 +55,7 @@ public record BadgeIcon(Type type, ItemStack stack, @Nullable Identifier id) {
             case ITEM -> item(ItemStack.OPTIONAL_PACKET_CODEC.decode(buf));
             case TEXTURE -> texture(buf.readIdentifier());
             case SPRITE -> sprite(buf.readIdentifier());
+            case EFFECT -> effect(buf.readIdentifier());
             default -> NONE;
         };
     }

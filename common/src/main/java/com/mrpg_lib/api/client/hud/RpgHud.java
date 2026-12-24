@@ -1,10 +1,12 @@
 package com.mrpg_lib.api.client.hud;
 
 import com.mrpg_lib.api.hud.Badge;
+import com.mrpg_lib.api.hud.BadgeIcon;
 import com.mrpg_lib.api.hud.HudText;
+import com.mrpg_lib.api.hud.Tracker;
 import com.mrpg_lib.client.hud.HudClient;
-import com.mrpg_lib.client.hud.HudLayoutScreen;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -14,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Client side of the shared HUD: animated texts and the badge stack.
+ * Client side of the shared HUD: animated texts, the badge stack and tracker panels.
  * Everything here can be called from any thread, work is moved to the client thread.
  */
 public final class RpgHud {
@@ -44,18 +46,24 @@ public final class RpgHud {
         onClientThread(() -> HudClient.pushBadge(badge));
     }
 
-    /** Removes every text and badge of one source, for example when your feature gets turned off. */
+    /** Shows a tracker panel, or replaces the one with the same source and key. */
+    public static void showTracker(Tracker tracker) {
+        onClientThread(() -> HudClient.showTracker(tracker));
+    }
+
+    /** Removes one tracker panel. */
+    public static void clearTracker(Identifier source, String key) {
+        onClientThread(() -> HudClient.clearTracker(source, key));
+    }
+
+    /** Removes every text, badge and tracker panel of one source, for example when your feature gets turned off. */
     public static void clear(Identifier source) {
         onClientThread(() -> HudClient.clear(source));
     }
 
-    /** The screen where the player drags the badges and the text area around. */
-    public static Screen createLayoutScreen(@Nullable Screen parent) {
-        return new HudLayoutScreen(parent);
-    }
-
-    public static void openLayoutScreen(@Nullable Screen parent) {
-        onClientThread(() -> MinecraftClient.getInstance().setScreen(createLayoutScreen(parent)));
+    /** Draws a 16x16 icon, for your own {@link TrackerRenderer}. */
+    public static void drawIcon(DrawContext context, BadgeIcon icon, int x, int y) {
+        HudClient.drawIcon(context, icon, x, y);
     }
 
     /** True if the library config, the player's source list and your own switch all allow it. */

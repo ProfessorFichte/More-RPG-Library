@@ -15,6 +15,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -25,29 +26,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class BadgeHud {
-    static final int MIN_WIDTH = 70;
-    static final int ROW_HEIGHT = 18;
+    static final int MIN_WIDTH = 78;
+    static final int ROW_HEIGHT = 24;
     static final int EXTRA_LINE = 10;
     private static final int SPACING = 2;
-    private static final int PADDING = 3;
-    private static final int ICON_TEXT_X = 1 + 16 + 4;
-    private static final int PLAIN_TEXT_X = 5;
+    private static final int PADDING = 6;
+    private static final int ICON_INSET = 4;
+    private static final int ICON_TEXT_X = ICON_INSET + 16 + 4;
+    private static final int PLAIN_TEXT_X = 6;
+    private static final int FRAME = 3;
     private static final int VALUE_GAP = 6;
     private static final int MAX_TITLE_WIDTH = 120;
     private static final int MAX_LINE_WIDTH = 160;
-    private static final int BAR_Y = 12;
-    private static final int BAR_HEIGHT = 3;
+    private static final int BAR_Y = 15;
+    private static final int BAR_HEIGHT = 5;
     private static final long LEVEL_UP_MS = 2500;
     private static final long LEVEL_UP_ANIMATION_MS = 1200;
     private static final int LEVEL_UP_COLOR = 0xFFE060;
-    private static final Identifier DEFAULT_SPRITE = Identifier.of(MRPGCMod.MOD_ID, "hud/badge");
     private static final Text LEVEL_UP = Text.translatable("hud." + MRPGCMod.MOD_ID + ".badge.level_up");
-
-    record Bounds(int x, int y, int width, int height) {
-        boolean contains(double mouseX, double mouseY) {
-            return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
-        }
-    }
 
     private static final class Entry {
         Badge badge;
@@ -144,7 +140,7 @@ final class BadgeHud {
         draw(context, font, HudClient.config.value, samples, alphas, Util.getMeasuringTimeMs());
     }
 
-    static Bounds sampleBounds(TextRenderer font) {
+    static HudBounds sampleBounds(TextRenderer font) {
         return bounds(HudClient.config.value, font, samples(), Util.getMeasuringTimeMs());
     }
 
@@ -170,7 +166,7 @@ final class BadgeHud {
         return HudAnchor.parse(config.badge_anchor, HudAnchor.TOP_LEFT);
     }
 
-    private static Bounds bounds(HudClientConfig config, TextRenderer font, List<Entry> entries, long now) {
+    private static HudBounds bounds(HudClientConfig config, TextRenderer font, List<Entry> entries, long now) {
         MinecraftClient client = MinecraftClient.getInstance();
         float scale = config.badge_scale;
         int maxWidth = MIN_WIDTH;
@@ -185,7 +181,7 @@ final class BadgeHud {
         HudAnchor anchor = anchor(config);
         int screenWidth = client.getWindow().getScaledWidth();
         int screenHeight = client.getWindow().getScaledHeight();
-        return new Bounds(anchor.x(screenWidth, width, config.badge_offset_x),
+        return new HudBounds(anchor.x(screenWidth, width, config.badge_offset_x),
                 anchor.y(screenHeight, scaledHeight, config.badge_offset_y), width, scaledHeight);
     }
 
@@ -213,7 +209,7 @@ final class BadgeHud {
 
     private static void draw(DrawContext context, TextRenderer font, HudClientConfig config, List<Entry> entries,
                              List<Float> alphas, long now) {
-        Bounds bounds = bounds(config, font, entries, now);
+        HudBounds bounds = bounds(config, font, entries, now);
         HudAnchor anchor = anchor(config);
         int maxWidth = MIN_WIDTH;
         for (Entry entry : entries) {
@@ -246,10 +242,10 @@ final class BadgeHud {
         boolean levelUp = entry.showsLevelUp(now);
         int height = heightOf(entry, now);
         drawBackground(context, badge, x, y, width, height, a);
-        drawIcon(context, badge.icon(), x + 1, y + 1, a);
+        drawIcon(context, badge.icon(), x + ICON_INSET, y + ICON_INSET, a);
 
         int textX = x + textX(badge);
-        int titleY = badge.hasProgress() ? y + 2 : y + 5;
+        int titleY = badge.hasProgress() ? y + 5 : y + 8;
         drawClipped(context, font, badge.title(), textX, titleY, MAX_TITLE_WIDTH, a << 24 | 0xFFFFFF);
         if (badge.value() != null) {
             int valueX = x + width - PADDING - font.getWidth(badge.value());
@@ -257,15 +253,11 @@ final class BadgeHud {
         }
         if (badge.hasProgress()) {
             int right = x + width - PADDING;
-            context.fill(textX, y + BAR_Y, right, y + BAR_Y + BAR_HEIGHT, a << 24 | 0x202020);
-            int filled = Math.round((right - textX) * badge.progress());
-            if (filled > 0) {
-                context.fill(textX, y + BAR_Y, textX + filled, y + BAR_Y + BAR_HEIGHT, a << 24 | badge.color());
-            }
+            drawBar(context, badge, textX, y + BAR_Y, right - textX, a / 255f);
         }
-        int lineY = y + ROW_HEIGHT;
+        int lineY = y + ROW_HEIGHT - FRAME;
         if (badge.effectLine() != null) {
-            drawClipped(context, font, badge.effectLine(), textX, lineY, MAX_LINE_WIDTH, a << 24 | 0xC0C0C0);
+            drawClipped(context, font, badge.effectLine(), textX, lineY, MAX_LINE_WIDTH, a << 24 | 0xE8ECEB);
             lineY += EXTRA_LINE;
         }
         if (levelUp) {
@@ -279,7 +271,7 @@ final class BadgeHud {
         }
     }
 
-    private static void drawClipped(DrawContext context, TextRenderer font, Text text, int x, int y, int maxWidth, int argb) {
+    static void drawClipped(DrawContext context, TextRenderer font, Text text, int x, int y, int maxWidth, int argb) {
         if (font.getWidth(text) <= maxWidth) {
             context.drawText(font, text, x, y, argb, true);
             return;
@@ -289,7 +281,17 @@ final class BadgeHud {
         context.drawText(font, cut, x, y, argb, true);
     }
 
-    private static void drawIcon(DrawContext context, BadgeIcon icon, int x, int y, int a) {
+    static void drawEffect(DrawContext context, Identifier effectId, int x, int y, int size, float alpha) {
+        var client = MinecraftClient.getInstance();
+        var entry = Registries.STATUS_EFFECT.getEntry(effectId).orElse(null);
+        if (entry == null) return;
+        var sprite = client.getStatusEffectSpriteManager().getSprite(entry);
+        context.setShaderColor(1f, 1f, 1f, alpha);
+        context.drawSprite(x, y, 0, size, size, sprite);
+        context.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
+    static void drawIcon(DrawContext context, BadgeIcon icon, int x, int y, int a) {
         switch (icon.type()) {
             case ITEM -> context.drawItem(icon.stack(), x, y);
             case TEXTURE -> {
@@ -302,36 +304,37 @@ final class BadgeHud {
                 context.drawGuiTexture(icon.id(), x, y, 16, 16);
                 context.setShaderColor(1f, 1f, 1f, 1f);
             }
+            case EFFECT -> drawEffect(context, icon.id(), x, y, 16, a / 255f);
             default -> {
             }
         }
     }
 
     private static void drawBackground(DrawContext context, Badge badge, int x, int y, int width, int height, int a) {
-        Identifier sprite = spriteFor(badge);
-        if (sprite != null) {
-            context.setShaderColor(1f, 1f, 1f, a / 255f);
-            context.drawGuiTexture(sprite, x, y, width, height);
-            context.setShaderColor(1f, 1f, 1f, 1f);
-            return;
+        context.setShaderColor(1f, 1f, 1f, a / 255f);
+        Identifier own = badge.texture();
+        context.drawGuiTexture(own != null && hasSprite(own) ? own : spriteFor(badge.source(), "hud/badge"), x, y, width, height);
+        context.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
+    private static void drawBar(DrawContext context, Badge badge, int x, int y, int width, float alpha) {
+        context.setShaderColor(1f, 1f, 1f, alpha);
+        context.drawGuiTexture(spriteFor(badge.source(), "hud/bar"), x, y, width, BAR_HEIGHT);
+        int filled = MathHelper.ceil((width - 2) * badge.progress());
+        if (filled > 0) {
+            int color = badge.color();
+            context.setShaderColor((color >> 16 & 0xFF) / 255f, (color >> 8 & 0xFF) / 255f, (color & 0xFF) / 255f, alpha);
+            context.drawGuiTexture(spriteFor(badge.source(), "hud/bar_fill"), x + 1, y + 1, filled, BAR_HEIGHT - 2);
         }
-        int border = (a * 3 / 4) << 24 | 0x505050;
-        context.fill(x, y, x + width, y + height, (a * 5 / 8) << 24 | 0x101010);
-        context.fill(x, y, x + width, y + 1, border);
-        context.fill(x, y + height - 1, x + width, y + height, border);
-        context.fill(x + width - 1, y + 1, x + width, y + height - 1, border);
-        context.fill(x, y + 1, x + 1, y + height - 1, a << 24 | badge.color());
+        context.setShaderColor(1f, 1f, 1f, 1f);
     }
 
-    /** Badge texture, then {@code <source namespace>:hud/badge}, then the library one, else null for the drawn fallback. */
-    private static @Nullable Identifier spriteFor(Badge badge) {
-        if (badge.texture() != null && hasSprite(badge.texture())) return badge.texture();
-        Identifier own = Identifier.of(badge.source().getNamespace(), "hud/badge");
-        if (hasSprite(own)) return own;
-        return hasSprite(DEFAULT_SPRITE) ? DEFAULT_SPRITE : null;
+    static Identifier spriteFor(Identifier source, String path) {
+        Identifier own = Identifier.of(source.getNamespace(), path);
+        return hasSprite(own) ? own : Identifier.of(MRPGCMod.MOD_ID, path);
     }
 
-    private static boolean hasSprite(Identifier id) {
+    static boolean hasSprite(Identifier id) {
         var sprite = MinecraftClient.getInstance().getGuiAtlasManager().getSprite(id);
         return !sprite.getContents().getId().equals(MissingSprite.getMissingSpriteId());
     }

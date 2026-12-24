@@ -24,6 +24,9 @@
 		"main": [
           "com.mrpg_lib.fabric.FabricMod"
 		],
+		"modmenu": [
+			"com.mrpg_lib.fabric.client.FabricModMenu"
+		],
 		"fabric-datagen": [
 			"com.mrpg_lib.datagen.MrpgDatagen"
 		]

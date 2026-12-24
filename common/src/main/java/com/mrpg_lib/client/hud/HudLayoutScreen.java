@@ -10,22 +10,31 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 public class HudLayoutScreen extends Screen {
     private static final String KEY = "hud." + MRPGCMod.MOD_ID + ".layout.";
-    private static final float[] SIZES = {0.75F, 1.0F, 1.25F, 1.5F, 2.0F};
+    private static final int BORDER = 2;
+    private static final float SCALE_STEP = 0.05F;
 
-    private enum Target { NONE, BADGES, TEXT }
+    private enum Target {
+        TRACKER("tracker"), BADGES("badges"), TEXT("text");
 
-    private final @Nullable Screen parent;
-    private Target dragging = Target.NONE;
+        final String key;
+
+        Target(String key) {
+            this.key = key;
+        }
+    }
+
+    private final Supplier<Screen> back;
+    private @Nullable Target dragging;
     private double grabX;
     private double grabY;
-    private ButtonWidget badgeSize;
-    private ButtonWidget textSize;
 
-    public HudLayoutScreen(@Nullable Screen parent) {
+    public HudLayoutScreen(Supplier<Screen> back) {
         super(Text.translatable(KEY + "title"));
-        this.parent = parent;
+        this.back = back;
     }
 
     private static HudClientConfig config() {
@@ -35,114 +44,137 @@ public class HudLayoutScreen extends Screen {
     @Override
     protected void init() {
         int x = width / 2 - 100;
-        int y = height - 52;
-        badgeSize = addDrawableChild(ButtonWidget.builder(sizeLabel("badge_size", config().badge_scale), b -> {
-            config().badge_scale = next(config().badge_scale);
-            b.setMessage(sizeLabel("badge_size", config().badge_scale));
-        }).dimensions(x, y, 98, 20).build());
-        textSize = addDrawableChild(ButtonWidget.builder(sizeLabel("text_size", config().text_scale), b -> {
-            config().text_scale = next(config().text_scale);
-            b.setMessage(sizeLabel("text_size", config().text_scale));
-        }).dimensions(x + 102, y, 98, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable(KEY + "reset"), b -> reset()).dimensions(x, y + 24, 98, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"), b -> close()).dimensions(x + 102, y + 24, 98, 20).build());
+        int y = height - 28;
+        addDrawableChild(ButtonWidget.builder(Text.translatable(KEY + "reset"), b -> reset()).dimensions(x, y, 98, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.translatable("gui.done"), b -> close()).dimensions(x + 102, y, 98, 20).build());
     }
 
-    private static Text sizeLabel(String key, float scale) {
-        return Text.translatable(KEY + key, Math.round(scale * 100) + "%");
-    }
-
-    private static float next(float current) {
-        for (float size : SIZES) {
-            if (size > current + 0.01F) return size;
-        }
-        return SIZES[0];
-    }
-
-    private void reset() {
+    private static void reset() {
         HudClientConfig defaults = new HudClientConfig();
+        place(Target.BADGES, defaults.badge_anchor, defaults.badge_offset_x, defaults.badge_offset_y);
+        place(Target.TEXT, defaults.text_anchor, defaults.text_offset_x, defaults.text_offset_y);
+        place(Target.TRACKER, defaults.tracker_anchor, defaults.tracker_offset_x, defaults.tracker_offset_y);
+        config().badge_scale = defaults.badge_scale;
+        config().text_scale = defaults.text_scale;
+        config().tracker_scale = defaults.tracker_scale;
+    }
+
+    private static void place(Target target, String anchor, int offsetX, int offsetY) {
         HudClientConfig config = config();
-        config.badge_anchor = defaults.badge_anchor;
-        config.badge_offset_x = defaults.badge_offset_x;
-        config.badge_offset_y = defaults.badge_offset_y;
-        config.badge_scale = defaults.badge_scale;
-        config.text_anchor = defaults.text_anchor;
-        config.text_offset_x = defaults.text_offset_x;
-        config.text_offset_y = defaults.text_offset_y;
-        config.text_scale = defaults.text_scale;
-        badgeSize.setMessage(sizeLabel("badge_size", config.badge_scale));
-        textSize.setMessage(sizeLabel("text_size", config.text_scale));
+        switch (target) {
+            case BADGES -> {
+                config.badge_anchor = anchor;
+                config.badge_offset_x = offsetX;
+                config.badge_offset_y = offsetY;
+            }
+            case TEXT -> {
+                config.text_anchor = anchor;
+                config.text_offset_x = offsetX;
+                config.text_offset_y = offsetY;
+            }
+            case TRACKER -> {
+                config.tracker_anchor = anchor;
+                config.tracker_offset_x = offsetX;
+                config.tracker_offset_y = offsetY;
+            }
+        }
+    }
+
+    private static boolean enabled(Target target) {
+        return switch (target) {
+            case BADGES -> config().badges_enabled;
+            case TEXT -> config().hud_text_enabled;
+            case TRACKER -> config().tracker_enabled;
+        };
+    }
+
+    private static float scale(Target target) {
+        return switch (target) {
+            case BADGES -> config().badge_scale;
+            case TEXT -> config().text_scale;
+            case TRACKER -> config().tracker_scale;
+        };
+    }
+
+    private HudBounds bounds(Target target) {
+        return switch (target) {
+            case BADGES -> BadgeHud.sampleBounds(textRenderer);
+            case TEXT -> TextHud.sampleBounds(textRenderer);
+            case TRACKER -> TrackerHud.sampleBounds(textRenderer);
+        };
+    }
+
+    private @Nullable Target targetAt(double mouseX, double mouseY) {
+        Target[] targets = Target.values();
+        for (int i = targets.length - 1; i >= 0; i--) {
+            if (enabled(targets[i]) && bounds(targets[i]).contains(mouseX, mouseY)) return targets[i];
+        }
+        return null;
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 8, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.translatable(KEY + "hint"), width / 2, height - 66, 0xB0B0B0);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable(KEY + "hint"), width / 2, height - 42, 0xB0B0B0);
 
-        BadgeHud.Bounds badges = BadgeHud.sampleBounds(textRenderer);
-        outline(context, badges.x(), badges.y(), badges.width(), badges.height(), dragging == Target.BADGES);
-        BadgeHud.renderSamples(context, textRenderer);
-
-        TextHud.Bounds text = TextHud.sampleBounds(textRenderer);
-        outline(context, text.x(), text.y(), text.width(), text.height(), dragging == Target.TEXT);
-        TextHud.renderSample(context, textRenderer);
+        Target active = dragging != null ? dragging : targetAt(mouseX, mouseY);
+        for (Target target : Target.values()) {
+            if (!enabled(target)) continue;
+            HudBounds box = bounds(target);
+            context.drawBorder(box.x() - BORDER, box.y() - BORDER, box.width() + BORDER * 2, box.height() + BORDER * 2,
+                    target == active ? 0xFFFFE060 : 0xFFFFFFFF);
+            switch (target) {
+                case BADGES -> BadgeHud.renderSamples(context, textRenderer);
+                case TEXT -> TextHud.renderSample(context, textRenderer);
+                case TRACKER -> TrackerHud.renderSample(context, textRenderer);
+            }
+        }
+        if (active != null) {
+            drawLabel(context, active);
+        }
     }
 
-    private static void outline(DrawContext context, int x, int y, int width, int height, boolean active) {
-        context.drawBorder(x - 2, y - 2, width + 4, height + 4, active ? 0xFFFFE060 : 0xFFFFFFFF);
+    private void drawLabel(DrawContext context, Target target) {
+        HudBounds box = bounds(target);
+        Text label = Text.translatable(KEY + target.key, Math.round(scale(target) * 100) + "%");
+        int labelWidth = textRenderer.getWidth(label);
+        int x = MathHelper.clamp(box.x() + (box.width() - labelWidth) / 2, 2, Math.max(2, width - labelWidth - 2));
+        int below = box.y() + box.height() + BORDER + 3;
+        int y = below + textRenderer.fontHeight <= height ? below : box.y() - BORDER - 3 - textRenderer.fontHeight;
+        var matrices = context.getMatrices();
+        matrices.push();
+        matrices.translate(0f, 0f, 400f);
+        context.fill(x - 2, y - 2, x + labelWidth + 2, y + textRenderer.fontHeight, 0xC0000000);
+        context.drawText(textRenderer, label, x, y, 0xFFFFE060, true);
+        matrices.pop();
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) return true;
         if (button != 0) return false;
-        BadgeHud.Bounds badges = BadgeHud.sampleBounds(textRenderer);
-        TextHud.Bounds text = TextHud.sampleBounds(textRenderer);
-        if (badges.contains(mouseX, mouseY)) {
-            dragging = Target.BADGES;
-            grabX = mouseX - badges.x();
-            grabY = mouseY - badges.y();
-            return true;
-        }
-        if (text.contains(mouseX, mouseY)) {
-            dragging = Target.TEXT;
-            grabX = mouseX - text.x();
-            grabY = mouseY - text.y();
-            return true;
-        }
-        return false;
+        dragging = targetAt(mouseX, mouseY);
+        if (dragging == null) return false;
+        HudBounds box = bounds(dragging);
+        grabX = mouseX - box.x();
+        grabY = mouseY - box.y();
+        return true;
     }
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (dragging == Target.NONE) return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
-        int boxWidth;
-        int boxHeight;
-        if (dragging == Target.BADGES) {
-            BadgeHud.Bounds bounds = BadgeHud.sampleBounds(textRenderer);
-            boxWidth = bounds.width();
-            boxHeight = bounds.height();
-        } else {
-            TextHud.Bounds bounds = TextHud.sampleBounds(textRenderer);
-            boxWidth = bounds.width();
-            boxHeight = bounds.height();
-        }
-        int x = MathHelper.clamp((int) Math.round(mouseX - grabX), 0, Math.max(0, width - boxWidth));
-        int y = MathHelper.clamp((int) Math.round(mouseY - grabY), 0, Math.max(0, height - boxHeight));
-        HudAnchor anchor = HudAnchor.of(third(x + boxWidth / 2f, width), third(y + boxHeight / 2f, height));
-        int offsetX = anchor.offsetX(width, boxWidth, x);
-        int offsetY = anchor.offsetY(height, boxHeight, y);
-        if (dragging == Target.BADGES) {
-            config().badge_anchor = anchor.name();
-            config().badge_offset_x = offsetX;
-            config().badge_offset_y = offsetY;
-        } else {
-            config().text_anchor = anchor.name();
-            config().text_offset_x = offsetX;
-            config().text_offset_y = offsetY;
-        }
+        if (dragging == null) return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        moveTo(dragging, (int) Math.round(mouseX - grabX), (int) Math.round(mouseY - grabY));
         return true;
+    }
+
+    private void moveTo(Target target, int left, int top) {
+        HudBounds box = bounds(target);
+        int x = MathHelper.clamp(left, 0, Math.max(0, width - box.width()));
+        int y = MathHelper.clamp(top, 0, Math.max(0, height - box.height()));
+        HudAnchor anchor = HudAnchor.of(third(x + box.width() / 2f, width), third(y + box.height() / 2f, height));
+        place(target, anchor.name(), anchor.offsetX(width, box.width(), x), anchor.offsetY(height, box.height(), y));
     }
 
     private static float third(float center, int size) {
@@ -153,15 +185,35 @@ public class HudLayoutScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        dragging = Target.NONE;
+        dragging = null;
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
-    public void close() {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        Target target = dragging != null ? dragging : targetAt(mouseX, mouseY);
+        if (target == null || verticalAmount == 0) return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        float step = verticalAmount > 0 ? SCALE_STEP : -SCALE_STEP;
+        float scale = MathHelper.clamp(Math.round((scale(target) + step) * 20f) / 20f, HudClient.MIN_SCALE, HudClient.MAX_SCALE);
+        switch (target) {
+            case BADGES -> config().badge_scale = scale;
+            case TEXT -> config().text_scale = scale;
+            case TRACKER -> config().tracker_scale = scale;
+        }
+        HudBounds box = bounds(target);
+        moveTo(target, box.x(), box.y());
+        return true;
+    }
+
+    @Override
+    public void removed() {
         HudClient.config.save();
+    }
+
+    @Override
+    public void close() {
         if (client != null) {
-            client.setScreen(parent);
+            client.setScreen(back.get());
         }
     }
 }

@@ -2,13 +2,9 @@ package com.mrpg_lib.client.hub;
 
 import com.mrpg_lib.MRPGCMod;
 import com.mrpg_lib.api.client.hub.HubEntry;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import com.mrpg_lib.client.hud.HudLayoutScreen;
 import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -24,13 +20,15 @@ import java.util.List;
 public class HubScreen extends Screen {
     public static final Text TITLE = Text.translatable("hub." + MRPGCMod.MOD_ID + ".title");
     public static final Text EMPTY = Text.translatable("hub." + MRPGCMod.MOD_ID + ".empty");
-    public static final Text HUD_BUTTON = Text.translatable("hud." + MRPGCMod.MOD_ID + ".layout.button");
 
+    private static final Identifier PANEL = Identifier.of(MRPGCMod.MOD_ID, "hub/panel");
     private static final Identifier TILE = Identifier.of(MRPGCMod.MOD_ID, "hub/tile");
     private static final Identifier TILE_HIGHLIGHTED = Identifier.of(MRPGCMod.MOD_ID, "hub/tile_highlighted");
 
     private static final int TILE_SIZE = 24;
     private static final int GAP = 4;
+    private static final int PANEL_PADDING = 10;
+    private static final int TITLE_HEIGHT = 18;
     private static final int PER_ROW = 9;
     private static final int HOVER_LIFT = 2;
     private static final long ANIMATION_MS = 160;
@@ -46,9 +44,6 @@ public class HubScreen extends Screen {
     @Override
     protected void init() {
         openedAt = Util.getMeasuringTimeMs();
-        addDrawableChild(ButtonWidget.builder(HUD_BUTTON, button -> {
-            if (client != null) client.setScreen(new HudLayoutScreen(this));
-        }).dimensions(width - 84, height - 24, 80, 20).build());
     }
 
     @Override
@@ -66,15 +61,16 @@ public class HubScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         float progress = progress();
-        int titleY = gridTop() - 18;
+        int slide = Math.round((1f - progress) * 8f);
+        int titleY = gridTop() - TITLE_HEIGHT + slide;
+        drawPanel(context, slide);
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, titleY, 0xFFFFFF);
 
         if (entries.isEmpty()) {
-            context.drawCenteredTextWithShadow(textRenderer, EMPTY, width / 2, height / 2, 0xA0A0A0);
+            context.drawCenteredTextWithShadow(textRenderer, EMPTY, width / 2, gridTop() + (TILE_SIZE - 8) / 2 + slide, 0xE8ECEB);
             return;
         }
 
-        int slide = Math.round((1f - progress) * 8f);
         HubEntry hovered = null;
         for (int i = 0; i < entries.size(); i++) {
             int x = tileX(i);
@@ -91,20 +87,22 @@ public class HubScreen extends Screen {
         }
     }
 
+    private void drawPanel(DrawContext context, int slide) {
+        int content = entries.isEmpty() ? textRenderer.getWidth(EMPTY) : rowWidth(0);
+        int panelWidth = Math.max(content, textRenderer.getWidth(title)) + PANEL_PADDING * 2;
+        int top = gridTop() - TITLE_HEIGHT - PANEL_PADDING;
+        int panelHeight = TITLE_HEIGHT + gridHeight() + PANEL_PADDING * 2;
+        context.drawGuiTexture(PANEL, (width - panelWidth) / 2, top + slide, panelWidth, panelHeight);
+    }
+
     private void drawTile(DrawContext context, HubEntry entry, int x, int y, boolean hover) {
-        Identifier sprite = hover ? TILE_HIGHLIGHTED : TILE;
-        if (hasSprite(sprite)) {
-            context.drawGuiTexture(sprite, x, y, TILE_SIZE, TILE_SIZE);
-        } else {
-            int border = hover ? 0xFFFFFFFF : 0xFF8B8B8B;
-            context.fill(x, y, x + TILE_SIZE, y + TILE_SIZE, 0xFF1E1E24);
-            context.drawBorder(x, y, TILE_SIZE, TILE_SIZE, border);
-            context.fill(x + 1, y + 1, x + TILE_SIZE - 1, y + 2, hover ? 0x60FFFFFF : 0x30FFFFFF);
-        }
+        context.drawGuiTexture(hover ? TILE_HIGHLIGHTED : TILE, x, y, TILE_SIZE, TILE_SIZE);
 
         int iconX = x + (TILE_SIZE - 16) / 2;
         int iconY = y + (TILE_SIZE - 16) / 2;
-        if (entry.iconSprite() != null) {
+        if (entry.iconTexture() != null) {
+            context.drawTexture(entry.iconTexture(), iconX, iconY, 0f, 0f, 16, 16, 16, 16);
+        } else if (entry.iconSprite() != null) {
             context.drawGuiTexture(entry.iconSprite(), iconX, iconY, 16, 16);
         } else if (entry.icon() != null) {
             ItemStack stack = entry.icon().get();
@@ -121,11 +119,6 @@ public class HubScreen extends Screen {
             lines.add(entry.description().copy().formatted(Formatting.GRAY));
         }
         return lines;
-    }
-
-    private static boolean hasSprite(Identifier id) {
-        var sprite = MinecraftClient.getInstance().getGuiAtlasManager().getSprite(id);
-        return !sprite.getContents().getId().equals(MissingSprite.getMissingSpriteId());
     }
 
     @Override
@@ -150,7 +143,7 @@ public class HubScreen extends Screen {
                 return true;
             }
         }
-        if (!HubClient.OPEN_KEY.isUnbound() && HubClient.OPEN_KEY.matchesKey(keyCode, scanCode)) {
+        if (HubClient.isOpenKey(keyCode, scanCode)) {
             close();
             return true;
         }
@@ -174,19 +167,25 @@ public class HubScreen extends Screen {
     }
 
     private int rows() {
-        return (entries.size() + PER_ROW - 1) / PER_ROW;
+        return Math.max(1, (entries.size() + PER_ROW - 1) / PER_ROW);
+    }
+
+    private int gridHeight() {
+        return rows() * TILE_SIZE + (rows() - 1) * GAP;
     }
 
     private int gridTop() {
-        int gridHeight = rows() * TILE_SIZE + Math.max(0, rows() - 1) * GAP;
-        return (height - gridHeight) / 2;
+        return (height - gridHeight()) / 2;
+    }
+
+    private int rowWidth(int row) {
+        int inRow = Math.min(PER_ROW, entries.size() - row * PER_ROW);
+        return inRow * TILE_SIZE + (inRow - 1) * GAP;
     }
 
     private int tileX(int index) {
         int row = index / PER_ROW;
-        int inRow = Math.min(PER_ROW, entries.size() - row * PER_ROW);
-        int rowWidth = inRow * TILE_SIZE + (inRow - 1) * GAP;
-        return (width - rowWidth) / 2 + (index % PER_ROW) * (TILE_SIZE + GAP);
+        return (width - rowWidth(row)) / 2 + (index % PER_ROW) * (TILE_SIZE + GAP);
     }
 
     private int tileY(int index) {

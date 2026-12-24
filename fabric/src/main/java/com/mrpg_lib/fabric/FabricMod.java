@@ -10,6 +10,8 @@ import com.mrpg_lib.compat.player_animator.command.MobAnimationCommand;
 import com.mrpg_lib.command.FxCommand;
 import com.mrpg_lib.command.HudCommand;
 import com.mrpg_lib.hud.BadgePayload;
+import com.mrpg_lib.hud.TrackerClearPayload;
+import com.mrpg_lib.hud.TrackerPayload;
 import com.mrpg_lib.hud.HudTextPayload;
 import com.mrpg_lib.command.MobGoalCommand;
 import com.mrpg_lib.fx.FxPlayPayload;
@@ -58,6 +60,8 @@ public final class FabricMod implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(FxStopPayload.ID, FxStopPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(HudTextPayload.ID, HudTextPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BadgePayload.ID, BadgePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TrackerPayload.ID, TrackerPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TrackerClearPayload.ID, TrackerClearPayload.CODEC);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> HudCommand.register(dispatcher));
         if (MrpgCompat.PLAYER_ANIMATOR) {
             PayloadTypeRegistry.playS2C().register(MobAnimationPacket.ID, MobAnimationPacket.CODEC);
