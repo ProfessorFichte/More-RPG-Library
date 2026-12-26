@@ -11,7 +11,7 @@
     {"name": "Elemental Wizards", "id": "elemental_wizards_rpg", "github": "ProfessorFichte/elemental-wizards-rpg-class-template-1.20.1", "branch": "1.21.1"},
     {"name": "Forcemaster", "id": "forcemaster_rpg", "github": "ProfessorFichte/Forcemaster", "branch": "1.21.1"},
     {"name": "Origins x Spell Engine", "id": "origins_se", "github": "ProfessorFichte/Origins-x-Spell-Engine", "branch": "1.21.1", "mr": "origins-x-spell-engine"},
-    {"name": "RPG Origins", "id": "rpg_origins", "github": "ProfessorFichte/RPG-Origins", "branch": "1.21.1", "mr": "rpg-origins"},
+    {"name": "RPG Origins", "id": "rpg_origins", "github": "ProfessorFichte/RPG-Origins", "branch": "1.21.1"},
     {"name": "LevelZ x Spell Engine", "id": "levelz_se", "github": "ProfessorFichte/LevelZ-x-Spell-Engine", "branch": "1.21.1", "mr": "levelz-x-spell-engine"},
     {"name": "No Sword Magic", "id": "nsm_se", "github": "ProfessorFichte/No-Sword-Magic", "branch": "1.21.1", "mr": "no-sword-magic"},
     {"name": "LNE Archers Add-On", "id": "lne_archers", "github": "ProfessorFichte/LNE-Archers-Add-On", "branch": "1.21.1", "mr": "lne-archers"},
@@ -20,6 +20,7 @@
     {"name": "LNE Wizards Add-On", "id": "lne_wizards", "github": "ProfessorFichte/LNE-Wizards-Add-On", "branch": "1.21.1", "mr": "lne-wizards"},
     {"name": "More Relics", "id": "more_relics", "github": "ProfessorFichte/More-Relics", "branch": "1.21.1", "mr": "more-relics-rpg"},
     {"name": "MRPGC Skill Tree Add-On", "id": "mrpgc_skill_tree", "github": "ProfessorFichte/MRPG-SkillTree-Add-On", "branch": "1.21.1", "mr": "more-rpg-classes-skill-tree"},
-    {"name": "Spell Leveling", "id": "spell_leveling", "github": "ProfessorFichte/Spell-Leveling", "branch": "1.21.1", "mr": "spell-leveling"}
+    {"name": "Spell Leveling", "id": "spell_leveling", "github": "ProfessorFichte/Spell-Leveling", "branch": "1.21.1", "mr": "spell-leveling"},
+    {"name": "Quest API", "id": "quest_api", "github": "ProfessorFichte/Quest-Entity-API", "branch": "1.21.1"}
   ]
 }

@@ -17,9 +17,9 @@
     "lne_wizards": {"name": "L&E Wizards Add-On", "github": "ProfessorFichte/LNE-Wizards-Add-On", "modrinth": "lne-wizards", "curseforge": "lne-wizards", "wiki": false},
     "more_relics": {"name": "More Relics", "github": "ProfessorFichte/More-Relics", "modrinth": "more-relics-rpg", "curseforge": "", "wiki": false},
     "mrpgc_skill_tree": {"name": "MRPG Skill Tree Add-On", "github": "ProfessorFichte/MRPG-SkillTree-Add-On", "modrinth": "more-rpg-classes-skill-tree", "curseforge": "mrpgc-skill-tree", "wiki": false},
-    "quest_api": {"name": "Quest Entity API", "github": "ProfessorFichte/Quest-Entity-API", "modrinth": "", "curseforge": "", "wiki": false},
+    "quest_api": {"name": "Quest API", "github": "ProfessorFichte/Quest-Entity-API", "modrinth": "", "curseforge": "", "wiki": false},
     "origins_se": {"name": "Origins x Spell Engine", "github": "ProfessorFichte/Origins-x-Spell-Engine", "modrinth": "origins-x-spell-engine", "curseforge": "origins-x-spell-engine", "wiki": false},
-    "rpg_origins": {"name": "RPG Origins", "github": "ProfessorFichte/RPG-Origins", "modrinth": "rpg-origins", "curseforge": "rpg-origins", "wiki": false},
+    "rpg_origins": {"name": "RPG Origins", "github": "ProfessorFichte/RPG-Origins", "modrinth": "", "curseforge": "rpg-series-class-origins", "wiki": false},
     "levelz_se": {"name": "LevelZ x Spell Engine", "github": "ProfessorFichte/LevelZ-x-Spell-Engine", "modrinth": "", "curseforge": "", "wiki": false},
     "nsm_se": {"name": "No Sword Magic", "github": "ProfessorFichte/No-Sword-Magic", "modrinth": "", "curseforge": "", "wiki": false},
     "spell_leveling": {"name": "Spell Leveling", "github": "ProfessorFichte/Spell-Leveling", "modrinth": "", "curseforge": "", "wiki": false}
