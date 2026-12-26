@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Frost effects now add up: the levels of all effects in the new tag `mrpg_lib:frost` count together, and at 10 levels the target turns into Frozen Solid. The tag holds Frosted, Freezing from Loot & Explore and the frost debuffs of Wizards, Skill Tree, Archers Expansion, More Relics and Iron's Spells. While a target is Frozen Solid, none of them can be applied
+- `frost_levels_for_frozen_solid` in `tweaks_v2.json` sets the needed levels. It replaces `effect_frosted_amplifier_frozen_solid_conversion`
+- The new entity tag `mrpg_lib:immune_to_frost` lists who is immune to Frosted and Frozen Solid. By default these are the freeze-immune mobs of vanilla
+- Avalanche and Rimefrost can now stack Frosted up to level X, so they can reach Frozen Solid on their own
 - Lifesteal no longer heals from spell damage (Spell Engine and Iron's Spells); use Spell Vampire for spells.
 - The Mod Menu settings screen is now called More RPG Library and has a Hub category next to HUD and Tracker.
 

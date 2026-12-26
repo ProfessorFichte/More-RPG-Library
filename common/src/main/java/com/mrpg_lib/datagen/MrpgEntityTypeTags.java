@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagProvider;
 import net.minecraft.entity.EntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.util.Identifier;
 
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +21,8 @@ public class MrpgEntityTypeTags extends FabricTagProvider.EntityTypeTagProvider 
         getOrCreateTagBuilder(MRPGCEntityTags.BLEEDING_IMMUNE)
                 .addOptionalTag(Identifier.of("spell_engine", "mechanical"))
                 .addOptionalTag(Identifier.ofVanilla("undead"));
+        getOrCreateTagBuilder(MRPGCEntityTags.IMMUNE_TO_FROST)
+                .addOptionalTag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
         MrpgTagBuilders.addOptional(getOrCreateTagBuilder(MRPGCEntityTags.POISON_IMMUNE), Registries.ENTITY_TYPE,
                 EntityType.BOGGED, EntityType.WITCH);
         MrpgTagBuilders.addOptional(getOrCreateTagBuilder(MRPGCEntityTags.RESISTANT_TO_WATER), Registries.ENTITY_TYPE,

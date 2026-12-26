@@ -11,12 +11,6 @@ public class SpellPowerFrozenSolidEffect extends SpellVulnerabilityStatusEffect 
     }
 
     @Override
-    public void onApplied(LivingEntity livingEntity, int amplifier) {
-        super.onApplied(livingEntity, amplifier);
-        FrozenSolidEffect.handleApplied(livingEntity);
-    }
-
-    @Override
     public boolean applyUpdateEffect(LivingEntity livingEntity, int amplifier) {
         return FrozenSolidEffect.handleUpdate(livingEntity);
     }

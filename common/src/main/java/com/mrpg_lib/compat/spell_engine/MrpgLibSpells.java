@@ -457,11 +457,11 @@ public class MrpgLibSpells {
         projectile.client_data.composite_model = SpellBuilder.ProjectileModels.single("mrpg_lib:spell_projectile/small_avalanche");
         spell.deliver.meteor.projectile = projectile;
 
-        var freezingEffect = SpellBuilder.Impacts.effectAdd(MRPGCEffects.FROSTED.id.toString(), 10.0F,1,3);
+        var freezingEffect = SpellBuilder.Impacts.effectAdd(MRPGCEffects.FROSTED.id.toString(), 10.0F,1,9);
         freezingEffect.action.status_effect.refresh_duration = false;
         freezingEffect.action.status_effect.show_particles = false;
         freezingEffect.target_modifiers = List.of(
-                SpellBuilderHelper.targetModifier("#minecraft:freeze_immune_entity_types", TriState.DENY)
+                SpellBuilderHelper.targetModifier("#mrpg_lib:immune_to_frost", TriState.DENY)
         );
         var damage = SpellBuilder.Impacts.damage(0.3F);
         damage.attribute = EntityAttributes.GENERIC_ATTACK_DAMAGE.getIdAsString();
@@ -739,7 +739,7 @@ public class MrpgLibSpells {
 
         var frostedEffect = SpellBuilder.Impacts.effectSet(MRPGCEffects.FROSTED.id.toString(), 5.0F, 0);
         frostedEffect.target_modifiers = List.of(
-                SpellBuilderHelper.targetModifier("#minecraft:freeze_immune_entity_types", TriState.DENY)
+                SpellBuilderHelper.targetModifier("#mrpg_lib:immune_to_frost", TriState.DENY)
         );
         frostedEffect.action.status_effect.show_particles = false;
         frostedEffect.visuals = Fx.Visuals.of(
@@ -1226,11 +1226,11 @@ public class MrpgLibSpells {
 
         var denyModifier = new Spell.Impact.TargetModifier();
         var freezeImmuneCondition = new Spell.TargetCondition();
-        freezeImmuneCondition.entity_type = "#minecraft:freeze_immune_entity_types";
+        freezeImmuneCondition.entity_type = "#mrpg_lib:immune_to_frost";
         denyModifier.conditions = List.of(freezeImmuneCondition);
         denyModifier.execute = TriState.DENY;
 
-        var freezing = SpellBuilder.Impacts.effectAdd(MRPGCEffects.FROSTED.id.toString(), 2, 1, 4);
+        var freezing = SpellBuilder.Impacts.effectAdd(MRPGCEffects.FROSTED.id.toString(), 2, 1, 9);
         freezing.action.status_effect.refresh_duration = true;
         freezing.action.status_effect.show_particles = false;
         freezing.target_modifiers = List.of(denyModifier);

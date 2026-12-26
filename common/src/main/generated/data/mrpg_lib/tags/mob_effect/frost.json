@@ -1,0 +1,44 @@
+{
+  "values": [
+    {
+      "id": "mrpg_lib:frosted",
+      "required": false
+    },
+    {
+      "id": "loot_n_explore:freezing",
+      "required": false
+    },
+    {
+      "id": "wizards:frost_slowness",
+      "required": false
+    },
+    {
+      "id": "wizards:frozen",
+      "required": false
+    },
+    {
+      "id": "skill_tree_rpgs:blizzard_slow",
+      "required": false
+    },
+    {
+      "id": "archers_expansion:frozen_fusillade_slow",
+      "required": false
+    },
+    {
+      "id": "archers_expansion:frozen_pact",
+      "required": false
+    },
+    {
+      "id": "archers_expansion:enchanted_crystal_arrow",
+      "required": false
+    },
+    {
+      "id": "more_relics:greater_frozen_heart",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:chilled",
+      "required": false
+    }
+  ]
+}

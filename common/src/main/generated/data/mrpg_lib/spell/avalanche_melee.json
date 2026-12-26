@@ -58,7 +58,7 @@
         {
           "conditions": [
             {
-              "entity_type": "#minecraft:freeze_immune_entity_types"
+              "entity_type": "#mrpg_lib:immune_to_frost"
             }
           ],
           "execute": "DENY"
@@ -69,7 +69,7 @@
         "status_effect": {
           "effect_id": "mrpg_lib:frosted",
           "amplifier": 1,
-          "amplifier_cap": 3,
+          "amplifier_cap": 9,
           "refresh_duration": false,
           "apply_mode": "ADD"
         }

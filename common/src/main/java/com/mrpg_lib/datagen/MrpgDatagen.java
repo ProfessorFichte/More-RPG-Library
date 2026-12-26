@@ -23,6 +23,7 @@ public class MrpgDatagen implements DataGeneratorEntrypoint {
         pack.addProvider(SpellEngineDatagen.SoundGen::new);
         pack.addProvider(MrpgItemTags::new);
         pack.addProvider(MrpgEntityTypeTags::new);
+        pack.addProvider(MrpgEffectTags::new);
         pack.addProvider(MrpgDamageTypeTags::new);
         pack.addProvider(MrpgEnchantmentTags::new);
         pack.addProvider((output, registries) -> ConditionalJson.wrap(

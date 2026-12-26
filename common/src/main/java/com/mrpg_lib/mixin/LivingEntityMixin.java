@@ -2,8 +2,10 @@ package com.mrpg_lib.mixin;
 
 import com.mrpg_lib.MRPGCMod;
 import com.mrpg_lib.compat.CompatHooks;
+import com.mrpg_lib.effect.FrozenSolidEffect;
 import com.mrpg_lib.effect.MRPGCEffects;
 import com.mrpg_lib.entity.attribute.MRPGCEntityAttributes;
+import com.mrpg_lib.util.tags.MRPGCEffectTags;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -376,6 +378,21 @@ public abstract class LivingEntityMixin {
         if (tenacityAttribute == null) return;
         double resistChance = Math.max(0.0, Math.min(1.0, (tenacityAttribute.getValue() - 100.0) / 100.0));
         if (resistChance > 0 && thisEntity.getRandom().nextDouble() < resistChance) {
+            cir.setReturnValue(false);
+        }
+    }
+
+    @Inject(method = "addStatusEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;Lnet/minecraft/entity/Entity;)Z", at = @At("RETURN"))
+    private void mrpgLib$frostToFrozenSolid(StatusEffectInstance effect, Entity source, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (cir.getReturnValueZ() && effect.getEffectType().isIn(MRPGCEffectTags.FROST) && !entity.getWorld().isClient()) {
+            FrozenSolidEffect.convertFrost(entity);
+        }
+    }
+
+    @Inject(method = "canHaveStatusEffect", at = @At("HEAD"), cancellable = true)
+    private void mrpgLib$frozenSolidBlocksFrost(StatusEffectInstance effect, CallbackInfoReturnable<Boolean> cir) {
+        if (FrozenSolidEffect.blocks((LivingEntity) (Object) this, effect.getEffectType())) {
             cir.setReturnValue(false);
         }
     }
