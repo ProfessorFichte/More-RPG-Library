@@ -92,8 +92,20 @@ function ConvertTo-InlineHtml([string]$s) {
 function ConvertTo-SpoilerHtml([string]$inner) {
     $parts = New-Object System.Collections.Generic.List[string]
     $inList = $false
+    $code = $null
     foreach ($line in ($inner -split "`n")) {
         $l = $line.Trim()
+        if ($l.StartsWith('```')) {
+            if ($null -eq $code) {
+                if ($inList) { $parts.Add('</ul>'); $inList = $false }
+                $code = New-Object System.Collections.Generic.List[string]
+            } else {
+                $parts.Add('<pre><code>' + ($code -join '<br>') + '</code></pre>')
+                $code = $null
+            }
+            continue
+        }
+        if ($null -ne $code) { $code.Add([System.Net.WebUtility]::HtmlEncode($line.TrimEnd())); continue }
         if (-not $l) { continue }
         $item = [regex]::Match($l, '^[*\-+]\s+(.*)$')
         if ($item.Success) {

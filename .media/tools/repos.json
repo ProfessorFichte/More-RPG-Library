@@ -17,7 +17,7 @@
     {"name": "LNE Archers Add-On", "id": "lne_archers", "github": "ProfessorFichte/LNE-Archers-Add-On", "branch": "1.21.1", "mr": "lne-archers"},
     {"name": "LNE Paladins & Priests Add-On", "id": "lne_paladins", "github": "ProfessorFichte/LNE-Paladins-Add-On", "branch": "1.21.1", "mr": "lne-paladins"},
     {"name": "LNE Rogues & Warriors Add-On", "id": "lne_rogues", "github": "ProfessorFichte/LNE-Rogues-Add-On", "branch": "1.21.1", "mr": "lne-rogues"},
-    {"name": "LNE Wizards Add-On", "id": "lne_wizards", "github": "ProfessorFichte/LNE-Wizards-Add-On", "branch": "1.21.1", "mr": "lne-wizards"},
+    {"name": "Spellbound Towers (Loot & Explore)", "id": "lne_wizards", "github": "ProfessorFichte/LNE-Wizards-Add-On", "branch": "1.21.1", "mr": "lne-wizards"},
     {"name": "More Relics", "id": "more_relics", "github": "ProfessorFichte/More-Relics", "branch": "1.21.1", "mr": "more-relics-rpg"},
     {"name": "MRPGC Skill Tree Add-On", "id": "mrpgc_skill_tree", "github": "ProfessorFichte/MRPG-SkillTree-Add-On", "branch": "1.21.1", "mr": "more-rpg-classes-skill-tree"},
     {"name": "Spell Leveling", "id": "spell_leveling", "github": "ProfessorFichte/Spell-Leveling", "branch": "1.21.1", "mr": "spell-leveling"},

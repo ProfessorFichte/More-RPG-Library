@@ -9,7 +9,9 @@
     { "name": "Elemental Wizards",      "file": "elemental_wizards_banner_275x220.png",  "cf": "elemental-wizards-rpg-class", "mr": "elemental-wizards-rpg" },
     { "name": "Forcemaster",            "file": "forcemaster_banner_275x220.png",        "cf": "forcemaster-rpg-class",   "mr": "forcemaster-rpg-class" },
     { "name": "Loot & Explore",         "file": "loot_n_explore_banner_275x220.png",     "cf": "loot-n-explore",          "mr": "loot-n-explore" },
-    { "name": "Witcher",                "file": "witcher_banner_275x220.png",            "cf": "witcher-rpg-class",       "mr": "witcher-rpg-class" }
+    { "name": "Witcher",                "file": "witcher_banner_275x220.png",            "cf": "witcher-rpg-class",       "mr": "witcher-rpg-class" },
+    { "name": "More RPG Classes Skill Tree",  "file": "mrpgc_skilltree_banner_275x220.png",     "cf": "mrpgc-skill-tree","mr": "more-rpg-classes-skill-tree" },
+    { "name": "More Relics",                "file": "more_relics_banner_275x220.png",            "cf": "more-relics-more-rpg-content",  "mr": "more-relics-rpg" }
   ],
   "series": [
     { "name": "Archers",  "img": "https://media.forgecdn.net/attachments/755/169/archers_full_275.png",      "cf": "archers", "mr": "archers" },
