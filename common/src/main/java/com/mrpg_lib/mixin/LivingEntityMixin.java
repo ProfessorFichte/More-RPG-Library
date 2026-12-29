@@ -40,7 +40,6 @@ import java.util.WeakHashMap;
 public abstract class LivingEntityMixin {
     @Shadow public abstract boolean hasStatusEffect(RegistryEntry<StatusEffect> effect);
 
-    @Unique private float actualDamageDealt = 0;
     @Unique private float healthBeforeDamage = 0;
 
     @Unique private static final Map<Entity, Long> SPELL_VAMPIRE_COOLDOWN = new WeakHashMap<>();
@@ -118,18 +117,9 @@ public abstract class LivingEntityMixin {
         }
     }
 
-    @Inject(method = "applyDamage", at = @At("HEAD"))
-    private void captureHealthBeforeApplyDamage(DamageSource damageSource, float damageAmount, CallbackInfo ci) {
-        if (getLivingAttackerFromDamageSource(damageSource) != null) {
-            healthBeforeDamage = ((LivingEntity)(Object)this).getHealth();
-        }
-    }
-
-    @Inject(method = "applyDamage", at = @At("TAIL"))
-    private void calculateActualDamageFromHealthChange(DamageSource damageSource, float damageAmount, CallbackInfo ci) {
-        if (getLivingAttackerFromDamageSource(damageSource) != null) {
-            actualDamageDealt = healthBeforeDamage - ((LivingEntity)(Object)this).getHealth();
-        }
+    @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V"))
+    private void captureHealthBeforeDamage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        healthBeforeDamage = ((LivingEntity)(Object)this).getHealth();
     }
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V"))
@@ -164,7 +154,7 @@ public abstract class LivingEntityMixin {
         if (lifesteal != null) {
             int value = (int) lifesteal.getValue();
             if (value != 100 && attacker.getHealth() != (float) attacker.getAttributeValue(EntityAttributes.GENERIC_MAX_HEALTH)) {
-                float heal = actualDamageDealt * ((float)(value - 100) / 100f);
+                float heal = (healthBeforeDamage - ((LivingEntity)(Object)this).getHealth()) * ((float)(value - 100) / 100f);
                 attacker.heal(heal);
                 CompatHooks.fx().lifesteal(attacker);
                 LIFESTEAL_COOLDOWN.put(attacker, currentTick);

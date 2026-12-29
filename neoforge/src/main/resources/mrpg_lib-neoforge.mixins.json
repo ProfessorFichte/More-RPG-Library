@@ -4,7 +4,8 @@
   "package": "com.mrpg_lib.neoforge.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "LivingEntityDamageMixin"
+    "LivingEntityDamageMixin",
+    "PlayerDamageMixin"
   ],
   "client": [
     "RenderHeartMixin"
