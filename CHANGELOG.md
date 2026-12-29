@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Command `/mrpg_hud` (OP level 2) to try badges and texts, or to send a text to players from a datapack
 - Client config `config/mrpg_lib/hud_client` (badges and texts on/off, animations, max badges, timing, position, size, turned off sources)
 - Spell tooltips now include the bonuses from spell modifiers: damage, healing, crit, range, effect duration and strength, summon and cloud duration, and melee damage. Works for every mod that adds modifiers, like skill trees or Spell Leveling.
+- Mob overlays for mod authors: `PoseCopyingFeatureRenderer` puts a second model like a hat or a robe on a mob, follows its animations and can have a glowing texture. Works for illagers and for humanoid mobs like zombies, skeletons and piglins, babies included
 - Iron's Spells 'n Spellbooks (NeoForge, optional): mobs can cast Iron's spells through `MobIronsSpells` (levels and cooldowns per mod, spells never hit allies).
 - Iron's Spells 'n Spellbooks (NeoForge): spell damage now triggers Spell Vampire and no longer triggers Rage, Fuse, on-hit chance effects or Armor Piercing.
 
@@ -35,6 +36,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The `damage_according_to_missing_health` impact now really hits harder on wounded targets. Below 50% and 25% health it always used the value for healthy ones (Heartseeker, Cat School Technique)
+- Custom spell impacts now follow spell modifiers: damage by missing health, lightning strikes and Spellthief use bonus power, knock up, trembling and range scaled knockback use bonus knockback, and stopping arrows uses bonus range
+- NeoForge: Rage and Duelist's Focus now change the damage players take
+- Lifesteal heals the right amount when a player is hit
+- The Earth, Water, Air and Nature potions can now be brewed with just Spell Power installed. Before that they only existed together with Village Taverns, so the brewing stand did not accept the ingredients
 - Datagen of other mods crashed when they had More RPG Library but not Spell Power in their dev setup
 - Italian and Russian attribute names show up again (their translation keys still used the old format), and leftover translations for removed effects and enchantments are gone
 - `SmithingRecipeGenerator`: recipes that need more than one mod wrote an invalid `neoforge:and` condition (`conditions` instead of `values`), so NeoForge logged parsing errors for them
