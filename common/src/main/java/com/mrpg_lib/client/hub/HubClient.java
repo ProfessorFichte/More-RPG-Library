@@ -103,10 +103,7 @@ public final class HubClient {
         return screen instanceof HubScreen ? screen : null;
     }
 
-    /**
-     * Called before a screen handles a key press. Returns true if the key was used to
-     * close the whole hub session, so the screen itself should not see it.
-     */
+    // True if the key closed the whole hub session, the screen itself must not see it then.
     public static boolean onScreenKey(Screen screen, int keyCode, int scanCode) {
         if (!sessionActive || !isOpenKey(keyCode, scanCode)) return false;
         if (isTyping(screen.getFocused())) return false;

@@ -40,7 +40,6 @@ final class HubKeyPresser {
         returnToHub = returnAfterwards;
     }
 
-    /** Returns true while a window opened by a pressed key is on screen. */
     static boolean tick(MinecraftClient client) {
         if (held != null && --holdTicks <= 0) release();
         if (client.player == null || client.currentScreen instanceof DeathScreen) {

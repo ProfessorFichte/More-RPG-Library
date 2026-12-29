@@ -44,7 +44,6 @@ public class DuelistsFocusRenderer implements CustomModelStatusEffect.Renderer {
             matrixStack.push();
             matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angle));
             matrixStack.translate(0, midHeight, -radius);
-            // Rotate tip from +Y to +Z so it points toward the entity center
             matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
             matrixStack.scale(SCALE, SCALE, SCALE);
             CustomModels.render(RENDER_LAYER, itemRenderer, modelId,

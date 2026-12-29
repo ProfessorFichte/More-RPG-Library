@@ -111,8 +111,7 @@ public class MRPGCEffects {
             ))
     ));
 
-    // Replaced by spell_engine:bleed.
-    // Still registered so old worlds that use this effect id don't break.
+    // Only kept so old worlds that use this effect id don't break.
     @Deprecated
     public static final EffectEntry BLEEDING = add(new EffectEntry(
             Identifier.of(MOD_ID, "bleeding"),

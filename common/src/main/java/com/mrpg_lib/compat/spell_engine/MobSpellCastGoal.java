@@ -387,7 +387,6 @@ public class MobSpellCastGoal extends Goal {
                         candidates.add(id);
                     }
                 } else if (hasCombatTarget(entity, target, spell, range, lead)) {
-                    // Self-buffs, summons, spawns and caster-centered attacks only while fighting a reachable target
                     candidates.add(id);
                 }
             } else {
@@ -420,7 +419,7 @@ public class MobSpellCastGoal extends Goal {
         return true;
     }
 
-    /** Living target in reach that the caster can see; meteor and cloud spells come from above and skip the sight check. */
+    // Meteor and cloud spells come from above and skip the sight check.
     private static boolean hasCombatTarget(MobEntity entity, @Nullable LivingEntity target, Spell spell, double range, int lead) {
         if (target == null || !target.isAlive() || !closingInto(entity, target, range, lead, false)) return false;
         return ignoresLineOfSight(spell) || entity.getVisibilityCache().canSee(target);

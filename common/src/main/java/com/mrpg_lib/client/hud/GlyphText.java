@@ -12,7 +12,6 @@ import net.minecraft.text.TextColor;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Draws text letter by letter so animations can move each one. */
 final class GlyphText {
     static final int LINE_HEIGHT = 10;
 
