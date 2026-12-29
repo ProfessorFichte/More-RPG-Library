@@ -80,9 +80,11 @@ public final class FabricMod implements ModInitializer {
         }
 
         MRPGCMod.init();
-        if (MrpgCompat.SPELL_POWER && MrpgPlatform.isModLoaded("village_taverns")) {
-            ServerLifecycleEvents.SERVER_STARTING.register(server -> registerTavernTrades());
+        if (MrpgCompat.SPELL_POWER) {
             FabricBrewingRecipeRegistryBuilder.BUILD.register(TavernPotions::registerBrewing);
+            if (MrpgPlatform.isModLoaded("village_taverns")) {
+                ServerLifecycleEvents.SERVER_STARTING.register(server -> registerTavernTrades());
+            }
         }
 
         MRPGCMod.registerLootFunction();

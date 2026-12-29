@@ -67,9 +67,11 @@ public final class NeoForgeMod {
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, NeoForgeMod::buildTabContents);
         modBus.addListener(RegisterPayloadHandlersEvent.class, NeoForgeMod::registerPayloads);
         NeoForge.EVENT_BUS.addListener(NeoForgeMod::onLootTableLoad);
-        if (MrpgCompat.SPELL_POWER && MrpgPlatform.isModLoaded("village_taverns")) {
-            NeoForge.EVENT_BUS.addListener(VillagerTradesEvent.class, NeoForgeMod::onVillagerTrades);
+        if (MrpgCompat.SPELL_POWER) {
             NeoForge.EVENT_BUS.addListener(RegisterBrewingRecipesEvent.class, event -> TavernPotions.registerBrewing(event.getBuilder()));
+            if (MrpgPlatform.isModLoaded("village_taverns")) {
+                NeoForge.EVENT_BUS.addListener(VillagerTradesEvent.class, NeoForgeMod::onVillagerTrades);
+            }
         }
         NeoForge.EVENT_BUS.addListener(AddReloadListenerEvent.class, event -> event.addListener(new StructureBlockModifiers()));
         if (MrpgCompat.PLAYER_ANIMATOR) {

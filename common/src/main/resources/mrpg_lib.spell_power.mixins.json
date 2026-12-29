@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "plugin": "com.mrpg_lib.mixin.MrpgMixinPlugin",
   "mixins": [
+    "PotionsMixin",
     "SpellSchoolsMixin",
     "SpellDamageSourceMixin"
   ],
