@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import com.mrpg_lib.MRPGCMod;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -21,7 +22,8 @@ public class TremblingImpact implements SpellHandlers.CustomImpact {
             SpellExecution.ImpactContext context
     ) {
         if(target instanceof LivingEntity livingEntity && target.isOnGround()){
-            double range = MRPGCMod.tweaksConfig.value.custom_spell_impact_trembling_range;
+            double range = MRPGCMod.tweaksConfig.value.custom_spell_impact_trembling_range
+                    * CustomImpactModifiers.knockbackMultiplier(caster, spell, context);
             double minx = -range;
             double maxx = range;
             double minz = -range;

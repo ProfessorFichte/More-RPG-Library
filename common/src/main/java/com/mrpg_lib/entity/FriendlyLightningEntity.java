@@ -30,6 +30,7 @@ public class FriendlyLightningEntity extends Entity {
     private int ambientTick;
     private int remainingActions = 2;
     private LivingEntity owner;
+    private float damageMultiplier = 1.0F;
     public long seed;
 
     public FriendlyLightningEntity(EntityType<? extends FriendlyLightningEntity> entityType, World world) {
@@ -101,6 +102,10 @@ public class FriendlyLightningEntity extends Entity {
         }
     }
 
+    public void setDamageMultiplier(float damageMultiplier) {
+        this.damageMultiplier = damageMultiplier;
+    }
+
     private void damageEntities() {
         if (this.getWorld().isClient || !(this.getWorld() instanceof ServerWorld)) {
             return;
@@ -108,7 +113,7 @@ public class FriendlyLightningEntity extends Entity {
 
 
         float ownerDamageBonus = this.owner != null ? (float) CustomMethods.getHighestDamageAttribute(this.owner) : 0.0F;
-        float damageAmount = 4.0F + ownerDamageBonus * 0.6F;
+        float damageAmount = (4.0F + ownerDamageBonus * 0.6F) * this.damageMultiplier;
         double radius = 3.0;
         List<Entity> entities = this.getWorld().getOtherEntities(this,
             new Box(this.getX() - radius, this.getY() - radius, this.getZ() - radius,

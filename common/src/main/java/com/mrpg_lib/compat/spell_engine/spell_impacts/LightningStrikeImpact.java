@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import com.mrpg_lib.entity.FriendlyLightningEntity;
 import com.mrpg_lib.entity.MRPGCEntities;
 import net.minecraft.entity.Entity;
@@ -27,7 +28,7 @@ public class LightningStrikeImpact implements SpellHandlers.CustomImpact {
                 livingEntity.getBlockPos(),
                 caster,
                 MRPGCEntities.FRIENDLY_LIGHTNING
-            );
+            ).setDamageMultiplier(CustomImpactModifiers.powerMultiplier(caster, spell, context));
         }
         return new SpellHandlers.ImpactResult(true, false);
     }

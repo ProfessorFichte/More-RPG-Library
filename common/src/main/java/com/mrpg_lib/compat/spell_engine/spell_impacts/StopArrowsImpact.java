@@ -8,6 +8,7 @@ import net.minecraft.util.math.Vec3d;
 import net.spell_engine.api.spell.Spell;
 import net.spell_engine.api.spell.event.SpellHandlers;
 import net.spell_engine.internals.SpellExecution;
+import net.spell_engine.internals.SpellParameters;
 import net.spell_power.api.SpellPower;
 import net.minecraft.util.math.Box;
 
@@ -22,7 +23,7 @@ public class StopArrowsImpact implements SpellHandlers.CustomImpact {
             SpellExecution.ImpactContext context
     ) {
 
-        float range = spell.value().range * 1.5F;
+        float range = SpellParameters.getRangeCurved(caster, spell, context.charge()) * 1.5F;
         Box radius = new Box(
                 caster.getX() - range, caster.getY() - range / 3, caster.getZ() - range,
                 caster.getX() + range, caster.getY() + range / 3, caster.getZ() + range

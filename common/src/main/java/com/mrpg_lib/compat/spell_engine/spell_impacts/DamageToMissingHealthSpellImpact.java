@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import com.mrpg_lib.MRPGCMod;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -21,16 +22,17 @@ public class DamageToMissingHealthSpellImpact implements SpellHandlers.CustomImp
             SpellExecution.ImpactContext context
     ) {
         if (target instanceof  LivingEntity livingEntity) {
-            float missinghealth = (livingEntity.getHealth() - livingEntity.getMaxHealth()) / livingEntity.getMaxHealth();
+            float healthRatio = livingEntity.getHealth() / livingEntity.getMaxHealth();
             float damageMultiplier = MRPGCMod.tweaksConfig.value.custom_spell_impact_damage_to_missing_health_above_50;
-            if(missinghealth >= 0.5F){
-                damageMultiplier = MRPGCMod.tweaksConfig.value.custom_spell_impact_damage_to_missing_health_under_50;
-            } else if(missinghealth >= 0.25F){
+            if(healthRatio < 0.25F){
                 damageMultiplier = MRPGCMod.tweaksConfig.value.custom_spell_impact_damage_to_missing_health_under_25;
+            } else if(healthRatio < 0.5F){
+                damageMultiplier = MRPGCMod.tweaksConfig.value.custom_spell_impact_damage_to_missing_health_under_50;
             }
             float schoolAttributeValue = (float) caster.getAttributeValue(spell.value().school.attributeEntry);
             livingEntity.timeUntilRegen = 0;
-            livingEntity.damage(SpellDamageSource.create(spell.value().school, caster), schoolAttributeValue * damageMultiplier);
+            livingEntity.damage(SpellDamageSource.create(spell.value().school, caster), schoolAttributeValue * damageMultiplier
+                    * CustomImpactModifiers.powerMultiplier(caster, spell, context));
         }
         return new SpellHandlers.ImpactResult(true, false);
     }

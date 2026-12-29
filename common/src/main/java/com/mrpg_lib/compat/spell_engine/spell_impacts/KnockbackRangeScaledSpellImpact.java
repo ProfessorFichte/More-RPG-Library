@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
@@ -41,7 +42,8 @@ public class KnockbackRangeScaledSpellImpact implements SpellHandlers.CustomImpa
             enchantment_power = power_enchantment_value + knockback_enchantment_value;
 
             float diff_calc = (range - distance_to_target)/5;
-            float knockback = 0.1F + diff_calc + enchantment_power;
+            float knockback = (0.1F + diff_calc + enchantment_power)
+                    * CustomImpactModifiers.knockbackMultiplier(caster, spell, context);
 
             double d = attacker.getX() - livingEntity.getX();
             double e;

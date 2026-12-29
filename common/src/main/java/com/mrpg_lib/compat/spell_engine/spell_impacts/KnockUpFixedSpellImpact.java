@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import com.mrpg_lib.MRPGCMod;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -29,7 +30,7 @@ public class KnockUpFixedSpellImpact implements SpellHandlers.CustomImpact {
                 0,false,false,false));
         Vec3d velocity = target.getVelocity();
         target.setVelocity(velocity.x, 0.0, velocity.z);
-        target.addVelocity(0.0, base, 0.0);
+        target.addVelocity(0.0, base * CustomImpactModifiers.knockbackMultiplier(caster, spell, context), 0.0);
         target.velocityModified = true;
 
         return new SpellHandlers.ImpactResult(true, false);

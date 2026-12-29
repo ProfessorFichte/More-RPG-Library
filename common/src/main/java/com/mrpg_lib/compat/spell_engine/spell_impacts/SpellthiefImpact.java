@@ -1,5 +1,6 @@
 package com.mrpg_lib.compat.spell_engine.spell_impacts;
 
+import com.mrpg_lib.compat.spell_engine.CustomImpactModifiers;
 import com.mrpg_lib.client.particle.MoreParticles;
 import com.mrpg_lib.client.particle.PopupParticleEffect;
 import com.mrpg_lib.compat.spell_engine.network.MobBeamPacket;
@@ -126,7 +127,7 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
         Identifier spellId = stolenEntry.getKey().get().getValue();
         stealingCasters.add(caster.getUuid());
         ((WorldScheduler) caster.getWorld()).schedule(1, () -> stealingCasters.remove(caster.getUuid()));
-        castStolenSpell(caster, livingTarget, stolenEntry);
+        castStolenSpell(caster, livingTarget, stolenEntry, CustomImpactModifiers.powerMultiplier(caster, spell, context));
 
         if (caster instanceof ServerPlayerEntity serverPlayer) {
             Spell stolenSpell = stolenEntry.value();
@@ -150,9 +151,12 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
         return new SpellHandlers.ImpactResult(true, false);
     }
 
-    private void castStolenSpell(LivingEntity caster, LivingEntity target, RegistryEntry<Spell> spellEntry) {
+    private void castStolenSpell(LivingEntity caster, LivingEntity target, RegistryEntry<Spell> spellEntry, float powerMultiplier) {
         Spell stolenSpell = spellEntry.value();
         SpellPower.Result power = getHighestPower(caster);
+        Spell.Modifier bonus = new Spell.Modifier();
+        bonus.power_modifier = new Spell.Impact.Modifier();
+        bonus.power_modifier.power_multiplier = powerMultiplier - 1F;
         boolean isHelpful = isPrimarilyHelpful(stolenSpell);
         DeliveryType delivery = deriveDelivery(stolenSpell);
         boolean hasSpawn = hasSpawnImpact(stolenSpell);
@@ -187,7 +191,7 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
                 switch (delivery) {
                     case PROJECTILE -> {
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(caster.getEyePos()).target(SpellIntents.focusMode(stolenSpell));
+                                .power(power).chargeModifier(bonus).position(caster.getEyePos()).target(SpellIntents.focusMode(stolenSpell));
                         if (isHelpful) {
                             SpellImpacts.performImpacts(caster.getWorld(), caster, caster, caster, spellEntry,
                                     stolenSpell.impacts, ctx, false, null);
@@ -199,14 +203,14 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
                         LivingEntity cloudTarget = isHelpful ? caster : (stolenSpell.target != null && stolenSpell.target.aim != null && stolenSpell.target.aim.required ? target : caster);
                         Vec3d pos = cloudTarget.getPos();
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(caster.getEyePos()).target(SpellTarget.FocusMode.AREA);
+                                .power(power).chargeModifier(bonus).position(caster.getEyePos()).target(SpellTarget.FocusMode.AREA);
                         CloudPlacer.placeCloud(caster.getWorld(), caster, cloudTarget, pos, spellEntry, ctx);
                     }
                     case METEOR -> {
                         LivingEntity meteorTarget = isHelpful ? caster : (stolenSpell.target != null && stolenSpell.target.aim != null && stolenSpell.target.aim.required ? target : caster);
                         Vec3d pos = meteorTarget.getPos();
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(pos).target(SpellTarget.FocusMode.AREA);
+                                .power(power).chargeModifier(bonus).position(pos).target(SpellTarget.FocusMode.AREA);
                         try {
                             ProjectileLauncher.fallProjectile(caster.getWorld(), caster, meteorTarget, pos, spellEntry, ctx);
                         } catch (Exception e) {
@@ -216,10 +220,10 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
                     }
                     case AREA -> {
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(caster.getPos()).target(SpellTarget.FocusMode.AREA);
+                                .power(power).chargeModifier(bonus).position(caster.getPos()).target(SpellTarget.FocusMode.AREA);
                         if (hasSpawn) {
                             SpellExecution.ImpactContext spawnCtx = new SpellExecution.ImpactContext()
-                                    .power(power).position(caster.getPos()).target(SpellTarget.FocusMode.DIRECT);
+                                    .power(power).chargeModifier(bonus).position(caster.getPos()).target(SpellTarget.FocusMode.DIRECT);
                             SpellImpacts.performImpacts(caster.getWorld(), caster, caster, caster, spellEntry,
                                     stolenSpell.impacts, spawnCtx, false, Spell.Impact.Action.Type.SPAWN);
                         }
@@ -239,10 +243,10 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
                             return;
                         }
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(caster.getEyePos()).target(SpellTarget.FocusMode.AREA);
+                                .power(power).chargeModifier(bonus).position(caster.getEyePos()).target(SpellTarget.FocusMode.AREA);
                         if (hasSpawn) {
                             SpellExecution.ImpactContext spawnCtx = new SpellExecution.ImpactContext()
-                                    .power(power).position(target.getPos()).target(SpellTarget.FocusMode.DIRECT);
+                                    .power(power).chargeModifier(bonus).position(target.getPos()).target(SpellTarget.FocusMode.DIRECT);
                             SpellImpacts.performImpacts(caster.getWorld(), caster, caster, caster, spellEntry,
                                     stolenSpell.impacts, spawnCtx, false, Spell.Impact.Action.Type.SPAWN);
                         }
@@ -268,11 +272,11 @@ public class SpellthiefImpact implements SpellHandlers.CustomImpact {
                         LivingEntity directTarget = isHelpful ? caster : target;
                         Vec3d contextPos = (isHelpful || !harmfulCustomSpawn) ? caster.getEyePos() : target.getPos();
                         SpellExecution.ImpactContext ctx = new SpellExecution.ImpactContext()
-                                .power(power).position(contextPos).target(SpellIntents.focusMode(stolenSpell));
+                                .power(power).chargeModifier(bonus).position(contextPos).target(SpellIntents.focusMode(stolenSpell));
                         if (hasSpawn) {
                             Vec3d spawnPos = (isHelpful || !harmfulCustomSpawn) ? caster.getPos() : target.getPos();
                             SpellExecution.ImpactContext spawnCtx = new SpellExecution.ImpactContext()
-                                    .power(power).position(spawnPos).target(SpellTarget.FocusMode.DIRECT);
+                                    .power(power).chargeModifier(bonus).position(spawnPos).target(SpellTarget.FocusMode.DIRECT);
                             SpellImpacts.performImpacts(caster.getWorld(), caster, caster, caster, spellEntry,
                                     stolenSpell.impacts, spawnCtx, false, Spell.Impact.Action.Type.SPAWN);
                         }
