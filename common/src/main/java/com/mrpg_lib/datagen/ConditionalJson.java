@@ -98,7 +98,7 @@ public final class ConditionalJson {
         for (String mod : mods) {
             inner.add(modLoaded(mod));
         }
-        and.add("conditions", inner);
+        and.add("values", inner);
         array.add(and);
         return array;
     }

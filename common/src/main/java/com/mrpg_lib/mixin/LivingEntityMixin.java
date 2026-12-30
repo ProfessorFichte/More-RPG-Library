@@ -144,7 +144,7 @@ public abstract class LivingEntityMixin {
 
     @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;applyDamage(Lnet/minecraft/entity/damage/DamageSource;F)V", shift = At.Shift.AFTER))
     private void lifesteal$damage(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
-        if (CompatHooks.isSpellDamage(source) || !(source.isDirect() || source.getSource() instanceof ProjectileEntity)) return;
+        if (source.isOf(DamageTypes.THORNS) || CompatHooks.isSpellDamage(source) || !(source.isDirect() || source.getSource() instanceof ProjectileEntity)) return;
         LivingEntity attacker = getLivingAttackerFromDamageSource(source);
         if (attacker == null || attacker.getWorld().isClient()) return;
         long currentTick = attacker.getWorld().getTime();
