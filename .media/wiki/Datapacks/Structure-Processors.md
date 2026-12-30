@@ -112,6 +112,8 @@ Gives item frames in a structure a random item from a list. Save the template wi
 | `entities` | no (`item_frame`, `glow_item_frame`) | Which entities count as frames |
 | `only_empty` | no (`true`) | Only frames that are empty in the template get an item. Set it to `false` to also replace items you put in by hand |
 | `chance` | no (`1.0`) | Chance per frame to get an item, otherwise the frame stays empty |
+| `surface` | no (all) | Only frames on the `floor`, `wall` or `ceiling`. Use one processor per surface to put weapons on the walls and food on the tables |
+| `random_rotation` | no (`false`) | Turns every item this processor adds randomly, in steps of 45 degrees. Otherwise the items are straight |
 
 ```json
 {
@@ -121,7 +123,7 @@ Gives item frames in a structure a random item from a list. Save the template wi
 }
 ```
 Every frame rolls on its own, so two frames can get the same item. Every entry in the list has the same chance, and a tag counts as all of its items, so `#minecraft:swords` is picked more often than one single item. To make an item more common, list it more than once.
-Invisible frames stay invisible, the rotation of the frame and of the item stays as it was in the template.
+Invisible frames stay invisible, the rotation of the frame stays as it was in the template.
 
 **Paths: path adaptation, water pillar and terrain blending**
 

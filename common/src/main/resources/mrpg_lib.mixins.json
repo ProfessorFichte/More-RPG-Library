@@ -12,6 +12,7 @@
     "MobEntityGoalsAccessor",
     "PersistentProjectileEntityMixin",
     "PersistentProjectileUnderwaterMixin",
+    "SinglePoolElementMixin",
     "StructureStartMixin",
     "StructureTemplateMixin",
     "TrackTargetGoalStealth"
