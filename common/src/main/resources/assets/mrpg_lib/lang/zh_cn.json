@@ -18,7 +18,7 @@
   "attribute.name.mrpg_lib.spell_vampire": "法术吸血",
   "attribute.name.mrpg_lib.stagger_chance": "击晕率",
   "attribute.name.mrpg_lib.stun_chance": "眩晕率",
-  "attribute.name.mrpg_lib.tenacity": "坚韧",
+  "attribute.name.mrpg_lib.tenacity": "效果抵抗",
   "attribute.name.mrpg_lib.water_fuse_modifier": "水流能量融合",
   "death.attack.mrpgc.bleeding": "%1$s 失血过多",
   "death.attack.mrpgc.fatal_poison": "%1$s 死于致命的毒素",
